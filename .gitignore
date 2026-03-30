@@ -1,0 +1,5 @@
+.venv
+chat_sessions
+__pycache__
+.env
+data/

@@ -1,0 +1,58 @@
+version: "3.9"
+
+services:
+  # ── PostgreSQL + pgvector ─────────────────────────────────────────────────
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: lexai-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lexai
+      POSTGRES_PASSWORD: lexai
+      POSTGRES_DB: lexai
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init_db.sql:/docker-entrypoint-initdb.d/init_db.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U lexai -d lexai" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ── Flask App ─────────────────────────────────────────────────────────────
+  app:
+    build: .
+    container_name: lexai-app
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://lexai:lexai@db:5432/lexai
+      FLASK_ENV: production
+    ports:
+      - "5000:5000"
+    volumes:
+      - .:/app # live-mount source so edits apply without rebuild
+      - /app/__pycache__ # keep Python cache inside container
+      - ./chat_sessions:/app/chat_sessions
+      - ./uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # ── pgAdmin (DB GUI — open http://localhost:5050) ────────────────────────
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: lexai-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@lexai.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - db
+
+volumes:
+  pgdata:

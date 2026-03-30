@@ -1,0 +1,3446 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LawPilot AI — Indian Legal Assistant</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap"
+        rel="stylesheet" />
+    <!-- marked.js for Markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        :root {
+            --gold: #d4a853;
+            --gold-dim: rgba(212, 168, 83, .15);
+            --gold-glow: rgba(212, 168, 83, .3);
+            --green: #34d399;
+            --red: #f87171;
+            --orange: #fb923c;
+            --blue: #60a5fa;
+            --purple: #a78bfa;
+            --r: 14px;
+            --rs: 8px;
+        }
+
+        [data-theme="dark"] {
+            --bg: #070b18;
+            --bg2: #0d1225;
+            --card: rgba(255, 255, 255, .04);
+            --inp: rgba(255, 255, 255, .07);
+            --bdr: rgba(255, 255, 255, .09);
+            --txt: #e8ecf4;
+            --muted: #6b7894;
+            --dim: #8892a4;
+        }
+
+        [data-theme="light"] {
+            --bg: #f0f2f8;
+            --bg2: #ffffff;
+            --card: rgba(0, 0, 0, .05);
+            --inp: rgba(0, 0, 0, .06);
+            --bdr: rgba(0, 0, 0, .12);
+            --txt: #1a1f35;
+            --muted: #5a6278;
+            --dim: #404660;
+            --select-bg: #ffffff;
+            --select-txt: #1a1f35;
+        }
+
+        [data-theme="dark"] {
+            --select-bg: #131928;
+            --select-txt: #e8ecf4;
+        }
+
+        /* ── Select / Option global fix (model dropdown, dropdowns in modals) ── */
+        select {
+            background-color: var(--select-bg, #131928) !important;
+            color: var(--select-txt, #e8ecf4) !important;
+            border: 1px solid var(--bdr) !important;
+            border-radius: 6px !important;
+            padding: 4px 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            cursor: pointer;
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        select:focus {
+            border-color: var(--gold) !important;
+            box-shadow: 0 0 0 2px var(--gold-dim);
+        }
+
+        option {
+            background-color: var(--select-bg, #131928) !important;
+            color: var(--select-txt, #e8ecf4) !important;
+            padding: 6px 10px;
+        }
+
+        /* ── Global typography scale (match ChatGPT-scale readability) ── */
+        p,
+        li {
+            line-height: 1.85;
+            letter-spacing: 0.01em;
+            font-size: 1rem;
+        }
+
+        h1,
+        h2,
+        h3 {
+            letter-spacing: -0.01em;
+            line-height: 1.3;
+        }
+
+        code,
+        pre {
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            background: var(--card);
+            border-radius: 4px;
+            padding: 1px 5px;
+            font-size: 0.88em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 9px 14px;
+            border-bottom: 1px solid var(--bdr);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        th {
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        ul,
+        ol {
+            padding-left: 22px;
+        }
+
+        ul li,
+        ol li {
+            margin-bottom: 5px;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--txt);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            font-size: 20px;
+        }
+
+        /* ── Header ── */
+        .header {
+            height: 56px;
+            border-bottom: 1px solid var(--bdr);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            justify-content: space-between;
+            background: var(--bg2);
+            flex-shrink: 0;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-logo {
+            font-size: 22px;
+        }
+
+        .header-logo-text strong {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            color: var(--gold);
+            display: block;
+            line-height: 1.1;
+        }
+
+        .header-logo-text span {
+            font-size: 10px;
+            color: var(--muted);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .header-pills {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hpill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border: 1px solid var(--bdr);
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--dim);
+            background: transparent;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            text-decoration: none;
+            transition: all .2s;
+            white-space: nowrap;
+        }
+
+        .hpill:hover {
+            color: var(--txt);
+            border-color: var(--txt);
+        }
+
+        .hpill.active {
+            color: var(--gold);
+            border-color: var(--gold);
+            background: var(--gold-dim);
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--dim);
+        }
+
+        .status-dot.active {
+            background: var(--green);
+            box-shadow: 0 0 6px var(--green);
+        }
+
+        .status-dot.error {
+            background: var(--red);
+        }
+
+        /* ── Main layout ── */
+        .main-content {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ── Messages ── */
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .messages::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .messages::-webkit-scrollbar-thumb {
+            background: var(--bdr);
+            border-radius: 4px;
+        }
+
+        .message {
+            max-width: 760px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            animation: fadeIn .3s ease;
+        }
+
+        .message.user {
+            align-items: flex-end;
+        }
+
+        .message.assistant {
+            align-items: flex-start;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .msg-bubble {
+            padding: 14px 18px;
+            border-radius: 18px;
+            font-size: 20px;
+            line-height: 1.75;
+        }
+
+        .message.user .msg-bubble {
+            background: linear-gradient(135deg, var(--card) 0%, rgba(212, 175, 55, 0.06) 100%);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-bottom-right-radius: 4px;
+            max-width: 82%;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, .12);
+        }
+
+        .message.assistant .msg-bubble {
+            background: transparent;
+            border-left: 3px solid var(--gold);
+            border-radius: 0;
+            padding: 4px 0 4px 18px;
+            width: 100%;
+        }
+
+        .msg-bubble p {
+            margin-bottom: 10px;
+        }
+
+        .msg-bubble p:last-child {
+            margin-bottom: 0;
+        }
+
+        .msg-bubble strong {
+            color: var(--gold);
+        }
+
+        /* ── Mobile responsive ── */
+        @media (max-width: 640px) {
+            .main-header {
+                padding: 0 12px;
+            }
+
+            .chat-container {
+                padding: 0 12px 12px;
+            }
+
+            .message {
+                max-width: 100%;
+            }
+
+            .message.user .msg-bubble {
+                max-width: 95%;
+                font-size: 14px;
+            }
+
+            .msg-bubble {
+                font-size: 14px;
+                padding: 12px 14px;
+            }
+
+            .welcome-screen h1 {
+                font-size: 22px;
+            }
+
+            .welcome-screen .subtitle {
+                font-size: 13px;
+            }
+
+            .suggestion-chips {
+                gap: 6px;
+            }
+
+            .hpill {
+                font-size: 12px;
+                padding: 7px 12px;
+            }
+
+            .feature-toolbar {
+                padding: 6px 0 4px;
+            }
+
+            .feat-btn {
+                font-size: 11px;
+                padding: 5px 10px;
+            }
+
+            .input-area {
+                padding: 8px 12px;
+            }
+
+            .lex-modal {
+                padding: 20px 16px;
+                margin: 16px;
+            }
+
+            .lex-modal h2 {
+                font-size: 16px;
+            }
+
+            .result-box {
+                font-size: 13px;
+            }
+
+            .nav-pills {
+                display: none;
+            }
+
+            /* hide nav text on very small screens */
+        }
+
+        @media (max-width: 900px) {
+            .sources-split {
+                flex-direction: column;
+            }
+
+            .sources-pane {
+                max-height: 220px;
+            }
+        }
+
+        .badges {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+
+        .badge {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            background: var(--card);
+            color: var(--muted);
+            border: 1px solid var(--bdr);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .badge.verify {
+            color: var(--green);
+            border-color: rgba(52, 211, 153, .3);
+        }
+
+        .badge.verify.warn {
+            color: var(--orange);
+            border-color: rgba(251, 146, 60, .3);
+        }
+
+        .badge.compliance {
+            background: rgba(248, 113, 113, .1);
+            color: var(--red);
+            border-color: rgba(248, 113, 113, .3);
+        }
+
+        /* ── Welcome screen ── */
+        .welcome-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .welcome-icon {
+            font-size: 52px;
+            margin-bottom: 16px;
+        }
+
+        .welcome-screen h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 10px;
+        }
+
+        .welcome-screen p {
+            font-size: 15px;
+            color: var(--muted);
+            max-width: 520px;
+            line-height: 1.6;
+            margin-bottom: 28px;
+        }
+
+        .welcome-screen p a {
+            color: var(--gold);
+            text-decoration: none;
+        }
+
+        .chips-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            max-width: 600px;
+        }
+
+        .chip {
+            padding: 8px 16px;
+            background: var(--card);
+            border: 1px solid var(--bdr);
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--dim);
+            cursor: pointer;
+            transition: all .2s;
+            white-space: nowrap;
+        }
+
+        .chip:hover {
+            color: var(--txt);
+            border-color: var(--gold);
+            background: var(--gold-dim);
+        }
+
+        /* ── Typing indicator ── */
+        .typing-indicator {
+            display: none;
+            padding: 12px 20px;
+            color: var(--muted);
+            font-size: 13px;
+            align-items: center;
+            gap: 8px;
+            max-width: 760px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .typing-indicator.active {
+            display: flex;
+        }
+
+        .dot-flashing {
+            position: relative;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--gold);
+            animation: dotFlashing 1s infinite linear alternate;
+            animation-delay: .5s;
+            margin-left: 20px;
+        }
+
+        .dot-flashing::before,
+        .dot-flashing::after {
+            content: '';
+            display: inline-block;
+            position: absolute;
+            top: 0;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--gold);
+            animation: dotFlashing 1s infinite alternate;
+        }
+
+        .dot-flashing::before {
+            left: -10px;
+            animation-delay: 0s;
+        }
+
+        .dot-flashing::after {
+            left: 10px;
+            animation-delay: 1s;
+        }
+
+        @keyframes dotFlashing {
+            0% {
+                background: var(--gold)
+            }
+
+            50%,
+            100% {
+                background: var(--dim)
+            }
+        }
+
+        /* ── Input bar ── */
+        .input-area {
+            border-top: 1px solid var(--bdr);
+            background: var(--bg2);
+            padding: 12px 20px 14px;
+            flex-shrink: 0;
+        }
+
+        .file-banner {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(96, 165, 250, .1);
+            border: 1px solid rgba(96, 165, 250, .3);
+            border-radius: var(--rs);
+            padding: 8px 14px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            max-width: 760px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .file-banner.active {
+            display: flex;
+        }
+
+        .file-remove {
+            cursor: pointer;
+            color: var(--red);
+            font-weight: bold;
+        }
+
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            background: var(--inp);
+            border: 1px solid var(--bdr);
+            border-radius: 14px;
+            padding: 6px 8px 6px 4px;
+            max-width: 960px;
+            margin: 0 auto;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, .08);
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .input-row:focus-within {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 2px var(--gold-dim);
+        }
+
+        .ib-pill {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 10px;
+            color: var(--muted);
+            font-size: 12.5px;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            transition: background .15s;
+            white-space: nowrap;
+        }
+
+        .ib-pill:hover {
+            background: var(--card);
+            color: var(--txt);
+        }
+
+        .ib-pill select {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: inherit;
+            font-family: inherit;
+            font-size: inherit;
+            cursor: pointer;
+            -webkit-appearance: none;
+            appearance: none;
+            padding: 0;
+            max-width: 90px;
+        }
+
+        .ib-sep {
+            width: 1px;
+            height: 20px;
+            background: var(--bdr);
+            margin: 0 2px;
+            flex-shrink: 0;
+        }
+
+        .ib-textarea {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--txt);
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            resize: none;
+            max-height: 140px;
+            outline: none;
+            line-height: 1.5;
+            padding: 6px 8px;
+        }
+
+        .btn-send {
+            background: var(--gold);
+            color: #1a1200;
+            border: none;
+            border-radius: 10px;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            flex-shrink: 0;
+            transition: all .2s;
+        }
+
+        .btn-send:hover {
+            transform: scale(1.06);
+            box-shadow: 0 0 10px var(--gold-glow);
+        }
+
+        .btn-send:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-mic {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px;
+            transition: color .2s;
+            flex-shrink: 0;
+        }
+
+        .btn-mic:hover {
+            color: var(--gold);
+        }
+
+        .btn-mic.listening {
+            color: var(--red);
+            animation: micPulse 1s infinite;
+        }
+
+        @keyframes micPulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1)
+            }
+
+            50% {
+                opacity: .5;
+                transform: scale(1.2)
+            }
+        }
+
+        .file-upload-label {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+
+        /* ── Feature toolbar ── */
+        .feature-toolbar {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 8px 0 6px;
+            max-width: 960px;
+            margin: 4px auto 0;
+            scrollbar-width: none;
+            /* Firefox */
+            -ms-overflow-style: none;
+            /* IE */
+            scroll-behavior: smooth;
+        }
+
+        .feature-toolbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Chrome/Safari */
+
+        .feat-btn {
+            flex-shrink: 0;
+            padding: 6px 13px;
+            border: 1px solid var(--bdr);
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--muted);
+            background: transparent;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: all .2s ease;
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feat-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--gold);
+            opacity: 0;
+            transition: opacity .2s;
+            border-radius: 20px;
+            z-index: 0;
+        }
+
+        .feat-btn:hover::before {
+            opacity: 0.09;
+        }
+
+        .feat-btn:active::before {
+            opacity: 0.18;
+        }
+
+        .feat-btn:hover {
+            color: var(--gold);
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px var(--gold-dim);
+            transform: translateY(-1px);
+        }
+
+        .feat-btn:active {
+            transform: translateY(0);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        /* ── History / Sources drawer modal ── */
+        .drawer-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .5);
+            z-index: 500;
+        }
+
+        .drawer-overlay.open {
+            display: block;
+        }
+
+        /* Default drawer → slides from RIGHT (Sources) */
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            height: 100vh;
+            width: 300px;
+            background: var(--bg2);
+            border-left: 1px solid var(--bdr);
+            display: flex;
+            flex-direction: column;
+            z-index: 501;
+            transform: translateX(100%);
+            transition: transform .25s ease;
+        }
+
+        .drawer-overlay.open .drawer {
+            transform: translateX(0);
+        }
+
+        /* Left drawer variant → slides from LEFT (History) */
+        .drawer-left {
+            right: auto;
+            left: 0;
+            border-left: none;
+            border-right: 1px solid var(--bdr);
+            transform: translateX(-100%);
+        }
+
+        .drawer-overlay.open .drawer-left {
+            transform: translateX(0);
+        }
+
+
+        .drawer-head {
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--bdr);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .drawer-head strong {
+            font-size: 15px;
+            color: var(--gold);
+        }
+
+        .drawer-close {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .drawer-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-item {
+            padding: 10px 12px;
+            border-radius: var(--rs);
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--dim);
+            transition: background .2s, color .2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid transparent;
+        }
+
+        .history-item:hover {
+            background: var(--card);
+            color: var(--txt);
+            border-color: var(--bdr);
+        }
+
+        .history-item.active {
+            color: var(--gold);
+            border-color: var(--gold);
+            background: var(--gold-dim);
+        }
+
+        .history-title {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+        }
+
+        .history-delete {
+            opacity: 0;
+            color: var(--red);
+            font-weight: bold;
+            flex-shrink: 0;
+            margin-left: 8px;
+        }
+
+        .history-item:hover .history-delete {
+            opacity: 1;
+        }
+
+        .btn-new-chat {
+            background: var(--gold-dim);
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            padding: 9px;
+            border-radius: var(--rs);
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all .2s;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .btn-new-chat:hover {
+            background: var(--gold);
+            color: var(--bg);
+        }
+
+        .acc-item {
+            border-bottom: 1px solid var(--bdr);
+        }
+
+        .acc-header {
+            padding: 14px 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        .acc-header:hover {
+            background: var(--card);
+        }
+
+        .acc-item.open .acc-header {
+            color: var(--gold);
+        }
+
+        .acc-content {
+            padding: 0 16px 14px;
+            display: none;
+            font-size: 13px;
+            color: var(--dim);
+            line-height: 1.5;
+        }
+
+        .acc-item.open .acc-content {
+            display: block;
+        }
+
+        .source-card {
+            background: var(--card);
+            border: 1px solid var(--bdr);
+            border-radius: var(--rs);
+            padding: 10px;
+            margin-top: 10px;
+        }
+
+        .source-card-title {
+            font-weight: 600;
+            color: var(--txt);
+            margin-bottom: 4px;
+            font-size: 13px;
+        }
+
+        .source-card-desc {
+            font-size: 12px;
+            color: var(--dim);
+        }
+
+        .empty-sources {
+            padding: 32px 16px;
+            text-align: center;
+            color: var(--dim);
+            font-size: 13px;
+        }
+
+        /* Layout */
+        .header {
+            height: 60px;
+            border-bottom: 1px solid var(--bdr);
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            justify-content: space-between;
+            background: var(--bg2);
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        select {
+            background: var(--inp);
+            border: 1px solid var(--bdr);
+            color: var(--txt);
+            padding: 8px 12px;
+            border-radius: var(--rs);
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .btn-logout {
+            background: transparent;
+            border: 1px solid var(--bdr);
+            color: var(--muted);
+            padding: 8px 16px;
+            border-radius: var(--rs);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        .btn-logout:hover {
+            color: var(--txt);
+            border-color: var(--txt);
+        }
+
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--bg2);
+            border-right: 1px solid var(--bdr);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 16px;
+            gap: 20px;
+        }
+
+        .sidebar-section {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sidebar-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .module-card {
+            background: var(--card);
+            padding: 12px;
+            border-radius: var(--rs);
+            border: 1px solid var(--bdr);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--dim);
+        }
+
+        .status-dot.active {
+            background: var(--green);
+            box-shadow: 0 0 8px var(--green);
+        }
+
+        .status-dot.error {
+            background: var(--red);
+            box-shadow: 0 0 8px var(--red);
+        }
+
+        .btn-new-chat {
+            background: var(--gold-dim);
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            padding: 10px;
+            border-radius: var(--rs);
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-new-chat:hover {
+            background: var(--gold);
+            color: var(--bg);
+        }
+
+        .chat-history {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-item {
+            padding: 10px 12px;
+            border-radius: var(--rs);
+            cursor: pointer;
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--dim);
+            transition: background 0.2s, color 0.2s;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .history-item:hover {
+            background: var(--card);
+            color: var(--txt);
+        }
+
+        .history-item.active {
+            background: var(--card);
+            color: var(--gold);
+            font-weight: 500;
+        }
+
+        .history-delete {
+            opacity: 0;
+            color: var(--red);
+            font-weight: bold;
+        }
+
+        .history-item:hover .history-delete {
+            opacity: 1;
+        }
+
+        /* Chat Area */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg);
+            position: relative;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .message {
+            max-width: 85%;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            align-items: flex-end;
+        }
+
+        .message.assistant {
+            align-self: flex-start;
+        }
+
+        .msg-bubble {
+            padding: 16px 20px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.5;
+            position: relative;
+        }
+
+        .message.user .msg-bubble {
+            background: var(--card);
+            border: 1px solid var(--bdr);
+            border-bottom-right-radius: 4px;
+            color: var(--txt);
+        }
+
+        .message.assistant .msg-bubble {
+            background: transparent;
+            border-left: 3px solid var(--gold);
+            border-radius: 0;
+            padding: 4px 0 4px 16px;
+        }
+
+        .msg-bubble p {
+            margin-bottom: 12px;
+        }
+
+        .msg-bubble p:last-child {
+            margin-bottom: 0;
+        }
+
+        .msg-bubble strong {
+            color: var(--gold);
+        }
+
+        .badges {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .badge {
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            background: var(--card);
+            color: var(--muted);
+            border: 1px solid var(--bdr);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .badge.verify {
+            color: var(--green);
+            border-color: rgba(52, 211, 153, 0.3);
+        }
+
+        .badge.verify.warn {
+            color: var(--orange);
+            border-color: rgba(251, 146, 60, 0.3);
+        }
+
+        .badge.compliance {
+            background: rgba(248, 113, 113, 0.1);
+            color: var(--red);
+            border-color: rgba(248, 113, 113, 0.3);
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 16px;
+            color: var(--muted);
+            font-size: 14px;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .typing-indicator.active {
+            display: flex;
+        }
+
+        .dot-flashing {
+            width: 6px;
+            height: 6px;
+            border-radius: 5px;
+            background-color: var(--gold);
+            animation: dotFlashing 1s infinite linear alternate;
+            animation-delay: .5s;
+        }
+
+        .dot-flashing::before,
+        .dot-flashing::after {
+            content: '';
+            display: inline-block;
+            position: absolute;
+            top: 0;
+            width: 6px;
+            height: 6px;
+            border-radius: 5px;
+            background-color: var(--gold);
+            animation: dotFlashing 1s infinite alternate;
+        }
+
+        .dot-flashing::before {
+            left: -10px;
+            animation-delay: 0s;
+        }
+
+        .dot-flashing::after {
+            left: 10px;
+            animation-delay: 1s;
+        }
+
+        @keyframes dotFlashing {
+            0% {
+                background-color: var(--gold);
+            }
+
+            50%,
+            100% {
+                background-color: var(--dim);
+            }
+        }
+
+        /* Input Area */
+        .input-container {
+            padding: 24px;
+            background: var(--bg2);
+            border-top: 1px solid var(--bdr);
+        }
+
+        .quick-chips {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .quick-chips::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .quick-chips::-webkit-scrollbar-thumb {
+            background: var(--bdr);
+            border-radius: 4px;
+        }
+
+        .chip {
+            white-space: nowrap;
+            padding: 8px 16px;
+            background: var(--card);
+            border: 1px solid var(--bdr);
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--dim);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chip:hover {
+            color: var(--txt);
+            border-color: var(--gold);
+            background: var(--gold-dim);
+        }
+
+        .input-box {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            background: var(--inp);
+            border: 1px solid var(--bdr);
+            border-radius: var(--r);
+            padding: 12px 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-box:focus-within {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 2px var(--gold-dim);
+        }
+
+        .file-upload {
+            cursor: pointer;
+            color: var(--muted);
+            font-size: 20px;
+            padding: 4px;
+            transition: color 0.2s;
+        }
+
+        .file-upload:hover {
+            color: var(--gold);
+        }
+
+        textarea {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--txt);
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            resize: none;
+            max-height: 150px;
+            outline: none;
+            line-height: 1.5;
+            padding: 4px 0;
+        }
+
+        .btn-send {
+            background: var(--gold);
+            color: #1a1200;
+            border: none;
+            border-radius: 10px;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+
+        .btn-send:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 10px var(--gold-glow);
+        }
+
+        .btn-send:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* File Upload Banner */
+        .file-banner {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(96, 165, 250, .1);
+            border: 1px solid rgba(96, 165, 250, .3);
+            border-radius: var(--rs);
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+
+        .file-banner.active {
+            display: flex;
+        }
+
+        .file-remove {
+            cursor: pointer;
+            color: var(--red);
+            font-weight: bold;
+        }
+
+        /* Right Panel */
+        .right-panel {
+            width: 340px;
+            background: var(--bg2);
+            border-left: 1px solid var(--bdr);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .panel-header {
+            padding: 20px 24px 16px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--gold);
+            border-bottom: 1px solid var(--bdr);
+            text-transform: uppercase;
+        }
+
+        .accordion {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .acc-item {
+            border-bottom: 1px solid var(--bdr);
+        }
+
+        .acc-header {
+            padding: 16px 24px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg2);
+            font-size: 14px;
+        }
+
+        .acc-header:hover {
+            background: var(--card);
+        }
+
+        .acc-content {
+            padding: 0 24px 16px;
+            display: none;
+            font-size: 13px;
+            color: var(--dim);
+            line-height: 1.5;
+        }
+
+        .acc-item.open .acc-content {
+            display: block;
+        }
+
+        .acc-item.open .acc-header {
+            color: var(--gold);
+        }
+
+        .source-card {
+            background: var(--card);
+            border: 1px solid var(--bdr);
+            border-radius: var(--rs);
+            padding: 12px;
+            margin-top: 12px;
+        }
+
+        .source-card-title {
+            font-weight: 600;
+            color: var(--txt);
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        .source-card-desc {
+            font-size: 12px;
+            color: var(--dim);
+        }
+
+        .empty-sources {
+            padding: 40px 24px;
+            text-align: center;
+            color: var(--dim);
+            font-size: 14px;
+        }
+
+        /* ── Feature toolbar ── */
+        .feature-toolbar {
+            display: flex;
+            gap: 8px;
+            padding: 10px 24px 0;
+            flex-wrap: wrap;
+        }
+
+        .feat-btn {
+            background: var(--card);
+            border: 1px solid var(--bdr);
+            color: var(--dim);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .feat-btn:hover {
+            color: var(--gold);
+            border-color: var(--gold);
+            background: var(--gold-dim);
+        }
+
+        /* ── Mic button ── */
+        .btn-mic {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px 6px;
+            transition: color 0.2s;
+            position: relative;
+        }
+
+        .btn-mic:hover {
+            color: var(--gold);
+        }
+
+        .btn-mic.listening {
+            color: var(--red);
+            animation: micPulse 1s infinite;
+        }
+
+        @keyframes micPulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(1.2);
+            }
+        }
+
+        /* ── Modals ── */
+        .lex-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .lex-modal-overlay.open {
+            display: flex;
+        }
+
+        .lex-modal {
+            background: var(--bg2);
+            border: 1px solid var(--bdr);
+            border-radius: var(--r);
+            padding: 28px;
+            width: 100%;
+            max-width: 640px;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .lex-modal h2 {
+            font-size: 18px;
+            color: var(--gold);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .lex-modal label {
+            display: block;
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 6px;
+            margin-top: 14px;
+        }
+
+        .lex-modal input,
+        .lex-modal select,
+        .lex-modal textarea {
+            width: 100%;
+            background: var(--inp);
+            border: 1px solid var(--bdr);
+            color: var(--txt);
+            padding: 10px 12px;
+            border-radius: var(--rs);
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .lex-modal textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .lex-modal .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-primary {
+            background: var(--gold);
+            color: #1a1200;
+            border: none;
+            padding: 10px 20px;
+            border-radius: var(--rs);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--bdr);
+            color: var(--dim);
+            padding: 10px 20px;
+            border-radius: var(--rs);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            color: var(--txt);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            color: var(--dim);
+            font-size: 20px;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        /* Result blocks inside modals */
+        .result-box {
+            background: var(--card);
+            border: 1px solid var(--bdr);
+            border-radius: var(--rs);
+            padding: 16px;
+            margin-top: 16px;
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+        }
+
+        .risk-dial {
+            text-align: center;
+            font-size: 48px;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .risk-low {
+            color: var(--green);
+        }
+
+        .risk-med {
+            color: var(--orange);
+        }
+
+        .risk-high {
+            color: var(--red);
+        }
+
+        .issue-row {
+            padding: 8px 10px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        .issue-red {
+            background: rgba(248, 113, 113, 0.1);
+            border-left: 3px solid var(--red);
+        }
+
+        .issue-yellow {
+            background: rgba(251, 146, 60, 0.1);
+            border-left: 3px solid var(--orange);
+        }
+
+        .issue-green {
+            background: rgba(52, 211, 153, 0.1);
+            border-left: 3px solid var(--green);
+        }
+
+        .deadline-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border-radius: var(--rs);
+            margin-bottom: 6px;
+            border: 1px solid var(--bdr);
+            font-size: 13px;
+            align-items: center;
+        }
+
+        .status-urgent {
+            border-color: var(--red);
+            background: rgba(248, 113, 113, 0.08);
+        }
+
+        .status-active {
+            border-color: var(--green);
+            background: rgba(52, 211, 153, 0.05);
+        }
+
+        .status-expired {
+            opacity: 0.5;
+            text-decoration: line-through;
+        }
+
+        .prob-bar-wrap {
+            margin: 6px 0 12px;
+        }
+
+        .prob-bar-label {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .prob-bar {
+            height: 10px;
+            border-radius: 5px;
+            background: var(--bdr);
+            overflow: hidden;
+        }
+
+        .prob-bar-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.6s ease;
+        }
+
+        .copyable {
+            cursor: pointer;
+            word-break: break-all;
+        }
+
+        .copyable:hover {
+            color: var(--gold);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ── Header ───────────────────────────────────────── -->
+    <div class="header">
+        <div class="header-brand">
+            <span class="header-logo">⚖️</span>
+            <div class="header-logo-text">
+                <strong>LawPilot AI</strong>
+                <span>Indian Legal Assistant</span>
+            </div>
+        </div>
+        <div class="header-pills">
+            <button id="themeBtn" class="hpill" title="Toggle Theme">🌙</button>
+            <button class="hpill" onclick="openDrawer('historyDrawer')">
+                <div class="status-dot" id="status-core"></div> History
+            </button>
+            <button class="hpill" onclick="openDrawer('sourcesDrawer')">
+                📖 Sources
+            </button>
+            <span class="hpill" style="cursor:default">👤 {{ username }}</span>
+            <a href="/logout" class="hpill">Logout</a>
+        </div>
+    </div>
+
+    <!-- ── Main ─────────────────────────────────────────── -->
+    <div class="main-content">
+        <div class="chat-area">
+
+            <!-- Welcome screen (hidden once chat starts) -->
+            <div class="welcome-screen" id="welcomeScreen">
+                <div class="welcome-icon">⚖️</div>
+                <h2>Hello, hello! 👋</h2>
+                <p>Ask <a href="#">me</a> anything about <a href="#">Indian law</a> — BNS, IPC, <a
+                        href="#">Constitution</a>, IT Act, POCSO,
+                    Consumer Protection, GST and more. <a href="#">Upload a document</a> for legal analysis.</p>
+                <div class="chips-grid">
+                    <div class="chip" onclick="setQuery(this.innerText)">Article 21 — Right to Life</div>
+                    <div class="chip" onclick="setQuery(this.innerText)">Online Payment Fraud</div>
+                    <div class="chip" onclick="setQuery(this.innerText)">BNS 103 Murder</div>
+                    <div class="chip" onclick="setQuery(this.innerText)">Consumer Complaint</div>
+                    <div class="chip" onclick="setQuery(this.innerText)">Anticipatory Bail</div>
+                    <div class="chip" onclick="setQuery(this.innerText)">POCSO Section 4</div>
+                    <div class="chip" onclick="setQuery(this.innerText)">Hindi — Cyber Fraud</div>
+                    <div class="chip" onclick="setQuery(this.innerText)">Cheque Bounce</div>
+                </div>
+            </div>
+
+            <!-- Messages area (hidden until first message) -->
+            <div class="messages" id="messages" style="display:none"></div>
+
+            <!-- Typing indicator -->
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="dot-flashing"></div> Analyzing legal context...
+            </div>
+
+            <!-- File attach banner -->
+            <div class="file-banner" id="fileBanner" style="margin:0 auto 0; max-width:960px; width:calc(100% - 40px);">
+                <div>📎 <span id="fileName">document.pdf</span> attached</div>
+                <div class="file-remove" onclick="removeFile()">✕ Remove</div>
+            </div>
+
+            <!-- Feature toolbar -->
+            <div class="feature-toolbar" id="featureToolbar">
+                <button class="feat-btn" onclick="openModal('docGenModal')">📄 Draft</button>
+                <button class="feat-btn" onclick="openModal('riskModal')">⚖️ Risk Score</button>
+                <button class="feat-btn" onclick="openModal('limitationModal')">📅 Deadlines</button>
+                <button class="feat-btn" onclick="openModal('clauseModal')">🔍 Clause</button>
+                <button class="feat-btn" onclick="openModal('firModal')">👁️ FIR</button>
+                <button class="feat-btn" onclick="openModal('outcomeModal')">🎯 Predict</button>
+                <button class="feat-btn" onclick="openModal('citationModal')">🕸️ Citations</button>
+                <button class="feat-btn" onclick="openModal('complianceModal')">📋 Compliance</button>
+                <button class="feat-btn" onclick="openModal('costModal')">💰 Cost Est.</button>
+                <button class="feat-btn" onclick="openModal('twoSidedModal')">⚔️ Both Sides</button>
+                <button class="feat-btn" onclick="openModal('judgmentModal')">📜 Summarize</button>
+                <button class="feat-btn" onclick="openModal('caseStatusModal')">🏛️ Case Status</button>
+                <button class="feat-btn" onclick="openModal('ikSearchModal')">📚 Case Search</button>
+                <button class="feat-btn" onclick="openModal('timelineModal')">📈 Law Timeline</button>
+            </div>
+
+            <!-- Input bar -->
+            <div class="input-area">
+                <div class="input-row">
+                    <!-- Attach (multi) -->
+                    <label class="ib-pill file-upload-label" title="Attach up to 5 files">
+                        <input type="file" id="fileInput" style="display:none" onchange="handleFileUpload(event)"
+                            accept=".pdf,.txt,.docx,.png,.jpg,.jpeg" multiple>
+                        📎 Attach
+                    </label>
+                    <div class="ib-sep"></div>
+
+                    <!-- Model selector -->
+                    <label class="ib-pill" title="Choose model">
+                        🦙 <select id="modelSelect">
+                            {% for m in models %}
+                            <option value="{{ m.id }}">{{ m.label }}</option>
+                            {% endfor %}
+                        </select> ▾
+                    </label>
+                    <div class="ib-sep"></div>
+
+                    <!-- Language selector -->
+                    <label class="ib-pill" title="Response language">
+                        🌐 <select id="langSelect">
+                            {% for l in languages %}
+                            <option value="{{ l.code }}">{{ l.name }}</option>
+                            {% endfor %}
+                        </select> ▾
+                    </label>
+                    <div class="ib-sep"></div>
+
+                    <!-- Voice button -->
+                    <button class="ib-pill btn-mic" id="micBtn" title="Voice Input" onclick="toggleVoice()">🎤
+                        Voice</button>
+                    <div class="ib-sep"></div>
+
+                    <!-- Text input -->
+                    <textarea id="userInput" class="ib-textarea" rows="1"
+                        placeholder="Ask any legal question — in any language..."
+                        oninput="this.style.height='';this.style.height=this.scrollHeight+'px'"></textarea>
+
+                    <!-- Send -->
+                    <button class="btn-send" id="sendBtn" onclick="sendMessage()">➤</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── History Drawer ───────────────────────────────── -->
+    <div class="drawer-overlay" id="historyDrawer" onclick="if(event.target===this)closeDrawer('historyDrawer')">
+        <div class="drawer drawer-left">
+            <div class="drawer-head">
+                <strong>💬 Chat History</strong>
+                <button class="drawer-close" onclick="closeDrawer('historyDrawer')">✕</button>
+            </div>
+            <div class="drawer-body">
+                <div class="btn-new-chat" onclick="newSession();closeDrawer('historyDrawer')">+ New Chat</div>
+                <div id="chatHistory"><!-- loaded dynamically --></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Sources Drawer ───────────────────────────────── -->
+    <div class="drawer-overlay" id="sourcesDrawer" onclick="if(event.target===this)closeDrawer('sourcesDrawer')">
+        <div class="drawer">
+            <div class="drawer-head">
+                <strong>📖 Legal Sources</strong>
+                <button class="drawer-close" onclick="closeDrawer('sourcesDrawer')">✕</button>
+            </div>
+            <div class="drawer-body" style="padding:0">
+                <div id="emptySources" class="empty-sources">Sources will appear here after a chat response.</div>
+                <div id="sourcesPanel" style="display:none">
+                    <div class="acc-item open" onclick="toggleAcc(this)">
+                        <div class="acc-header">Legal Sections <span>▼</span></div>
+                        <div class="acc-content" id="srcSections"></div>
+                    </div>
+                    <div class="acc-item" onclick="toggleAcc(this)">
+                        <div class="acc-header">Similar Cases <span>▼</span></div>
+                        <div class="acc-content" id="srcCases"></div>
+                    </div>
+                    <div class="acc-item" onclick="toggleAcc(this)">
+                        <div class="acc-header">Statutes &amp; Rules <span>▼</span></div>
+                        <div class="acc-content" id="srcStatutes"></div>
+                    </div>
+                    <div class="acc-item" onclick="toggleAcc(this)">
+                        <div class="acc-header">Live Case Law <span>▼</span></div>
+                        <div class="acc-content" id="srcLiveCases"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════ FEATURE MODALS ══════════ -->
+
+    <!-- 1. Document Generator -->
+    <div class="lex-modal-overlay" id="docGenModal">
+        <div class="lex-modal">
+            <button class="modal-close" onclick="closeModal('docGenModal')">✕</button>
+            <h2>📄 Draft Legal Document</h2>
+            <label>Document Type</label>
+            <select id="docType">
+                <option value="legal_notice">Legal Notice</option>
+                <option value="fir_complaint">FIR Complaint to Police</option>
+                <option value="rti_application">RTI Application</option>
+                <option value="demand_letter">Demand Letter</option>
+                <option value="cease_desist">Cease & Desist Letter</option>
+                <option value="affidavit">Affidavit</option>
+                <option value="bail_application">Bail Application</option>
+                <option value="consumer_complaint">Consumer Forum Complaint</option>
+            </select>
+            <label>Your Name (optional)</label>
+            <input type="text" id="docName" placeholder="e.g. Rajesh Kumar">
+            <label>Your Address (optional)</label>
+            <input type="text" id="docAddress" placeholder="e.g. 42 MG Road, Bengaluru">
+            <label>Describe the situation *</label>
+            <textarea id="docSituation" placeholder="Describe what happened in detail..."></textarea>
+            <div class="modal-actions">
+                <button class="btn-primary" id="docGenBtn" onclick="generateDoc()">Generate Document</button>
+                <button class="btn-secondary" onclick="closeModal('docGenModal')">Cancel</button>
+            </div>
+            <div class="result-box" id="docResult">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                    <strong>Generated Document</strong>
+                    <button class="btn-secondary" style="font-size:12px;padding:4px 10px" onclick="copyDoc()">📋
+                        Copy</button>
+                </div>
+                <pre id="docOutput" style="white-space:pre-wrap;font-size:13px;line-height:1.6;color:var(--txt)"></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Risk Scorer -->
+    <div class="lex-modal-overlay" id="riskModal">
+        <div class="lex-modal">
+            <button class="modal-close" onclick="closeModal('riskModal')">✕</button>
+            <h2>⚖️ Legal Risk Scorer</h2>
+            <label>Paste your contract / agreement text *</label>
+            <textarea id="riskText" style="min-height:140px"
+                placeholder="Paste the full text of your contract or any specific clauses here..."></textarea>
+            <div class="modal-actions">
+                <button class="btn-primary" id="riskBtn" onclick="scoreRisk()">Analyze Risk</button>
+                <button class="btn-secondary" onclick="closeModal('riskModal')">Cancel</button>
+            </div>
+            <div class="result-box" id="riskResult">
+                <div class="risk-dial" id="riskDial">7.2</div>
+                <div id="riskSummary" style="font-size:14px;margin-bottom:12px"></div>
+                <div id="riskIssues"></div>
+                <div id="riskMissing"></div>
+                <div id="riskPositive"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Limitation Calc -->
+    <div class="lex-modal-overlay" id="limitationModal">
+        <div class="lex-modal">
+            <button class="modal-close" onclick="closeModal('limitationModal')">✕</button>
+            <h2>📅 Limitation Deadline Calculator</h2>
+            <label>Describe the incident / legal dispute *</label>
+            <textarea id="limSituation" placeholder="e.g. My employer fired me without notice on..."></textarea>
+            <label>Date of incident (optional)</label>
+            <input type="date" id="limDate">
+            <div class="modal-actions">
+                <button class="btn-primary" id="limBtn" onclick="calcLimitation()">Calculate Deadlines</button>
+                <button class="btn-secondary" onclick="closeModal('limitationModal')">Cancel</button>
+            </div>
+            <div class="result-box" id="limResult">
+                <div id="limPriority"
+                    style="background:rgba(212,168,83,.15);border:1px solid var(--gold);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:13px">
+                </div>
+                <div id="limDeadlines"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Clause Explainer -->
+    <div class="lex-modal-overlay" id="clauseModal">
+        <div class="lex-modal">
+            <button class="modal-close" onclick="closeModal('clauseModal')">✕</button>
+            <h2>🔍 Explain This Clause</h2>
+            <label>Document Type</label>
+            <select id="clauseDocType">
+                <option value="employment contract">Employment Contract</option>
+                <option value="rent agreement">Rent Agreement</option>
+                <option value="sale deed">Sale Deed</option>
+                <option value="loan agreement">Loan Agreement</option>
+                <option value="service agreement">Service Agreement</option>
+                <option value="contract">General Contract</option>
+            </select>
+            <label>Paste the clause *</label>
+            <textarea id="clauseText" style="min-height:100px"
+                placeholder="Paste the exact clause text here..."></textarea>
+            <div class="modal-actions">
+                <button class="btn-primary" id="clauseBtn" onclick="explainClause()">Explain Clause</button>
+                <button class="btn-secondary" onclick="closeModal('clauseModal')">Cancel</button>
+            </div>
+            <div class="result-box" id="clauseResult">
+                <div id="clauseOutput"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. FIR Analyzer -->
+    <div class="lex-modal-overlay" id="firModal">
+        <div class="lex-modal">
+            <button class="modal-close" onclick="closeModal('firModal')">✕</button>
+            <h2>👁️ FIR Analyzer</h2>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Upload an FIR image or paste the FIR text to
+                analyze which sections were correctly applied.</p>
+            <label>Upload FIR Image/PDF (optional)</label>
+            <label
+                style="display:inline-block;cursor:pointer;background:var(--card);border:1px dashed var(--bdr);border-radius:var(--rs);padding:12px 20px;text-align:center;width:100%">
+                <input type="file" id="firFile" accept=".pdf,.png,.jpg,.jpeg" style="display:none"
+                    onchange="handleFirUpload(event)">
+                📎 Click to upload FIR file
+            </label>
+            <div id="firFileStatus" style="font-size:12px;color:var(--green);margin-top:4px"></div>
+            <label>Or paste FIR text directly *</label>
+            <textarea id="firText" style="min-height:120px" placeholder="Paste the FIR text here..."></textarea>
+            <div class="modal-actions">
+                <button class="btn-primary" id="firBtn" onclick="analyzeFir()">Analyze FIR</button>
+                <button class="btn-secondary" onclick="closeModal('firModal')">Cancel</button>
+            </div>
+            <div class="result-box" id="firResult">
+                <div id="firOutput"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. Outcome Predictor -->
+    <div class="lex-modal-overlay" id="outcomeModal">
+        <div class="lex-modal">
+            <button class="modal-close" onclick="closeModal('outcomeModal')">✕</button>
+            <h2>🎯 Case Outcome Predictor</h2>
+            <label>Offense / Charge *</label>
+            <input type="text" id="outcomeOffense" placeholder="e.g. Murder under BNS Section 101">
+            <label>Court Level</label>
+            <select id="outcomeCourtLevel">
+                <option>Magistrate Court</option>
+                <option>Sessions Court</option>
+                <option>High Court</option>
+                <option>Supreme Court</option>
+                <option>Consumer Forum</option>
+                <option>Labour Court</option>
+                <option>Family Court</option>
+            </select>
+            <label>State / Jurisdiction</label>
+            <input type="text" id="outcomeState" placeholder="e.g. Maharashtra, Tamil Nadu...">
+            <label>Additional Facts (optional)</label>
+            <textarea id="outcomeDetails" placeholder="Prior convictions, key witnesses, evidence status..."></textarea>
+            <div class="modal-actions">
+                <button class="btn-primary" id="outcomeBtn" onclick="predictOutcome()">Predict Outcome</button>
+                <button class="btn-secondary" onclick="closeModal('outcomeModal')">Cancel</button>
+            </div>
+            <div class="result-box" id="outcomeResult">
+                <div id="outcomeOutput"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Distress Alert Banner ─────────────────────────────────────────── -->
+    <div id="distressBanner"
+        style="display:none;position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:9999;background:linear-gradient(135deg,#c0392b,#96281b);color:#fff;border-radius:14px;padding:14px 20px;max-width:560px;width:calc(100% - 40px);box-shadow:0 4px 20px rgba(0,0,0,.4);font-size:13px;line-height:1.6;animation:slideUp 0.4s ease;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div>
+                <strong>⚠️ You may be in a difficult situation. Help is available right now:</strong><br>
+                <div id="distressHelplines"
+                    style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;"></div>
+            </div>
+            <button onclick="document.getElementById('distressBanner').style.display='none'"
+                style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;margin-left:12px;padding:0">✕</button>
+        </div>
+    </div>
+
+    <!-- 12. Case Status (eCourts CNR) -->
+    <div class="lex-modal-overlay" id="caseStatusModal">
+        <div class="lex-modal" style="max-width:600px">
+            <button class="modal-close" onclick="closeModal('caseStatusModal')">✕</button>
+            <h2>🏛️ Live Case Status</h2>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Look up any Indian court case by its CNR
+                (Case Number Record) via eCourts. <em>Requires ECOURTS_API_KEY in .env.</em></p>
+            <label>CNR Number *</label>
+            <input type="text" id="cnrInput" placeholder="e.g. MHNS010012342016"
+                style="letter-spacing:1px;font-family:monospace">
+            <div class="modal-actions">
+                <button class="btn-primary" id="cnrBtn" onclick="fetchCaseStatus()">🔍 Look Up</button>
+                <button class="btn-secondary" onclick="closeModal('caseStatusModal')">Cancel</button>
+            </div>
+            <div class="result-box" id="cnrResult" style="display:none">
+                <div id="cnrOutput"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 13. Indian Kanoon Search -->
+    <div class="lex-modal-overlay" id="ikSearchModal">
+        <div class="lex-modal" style="max-width:680px">
+            <button class="modal-close" onclick="closeModal('ikSearchModal')">✕</button>
+            <h2>📚 Indian Kanoon Case Search</h2>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Search real Indian Supreme Court and High
+                Court judgments via Indian Kanoon. <em>Requires INDIANKANOON_API_TOKEN in .env.</em></p>
+            <label>Search Query *</label>
+            <input type="text" id="ikQuery"
+                placeholder="e.g. Maneka Gandhi fundamental rights, cheque bounce 138, POCSO punishment">
+            <div class="modal-actions">
+                <button class="btn-primary" id="ikBtn" onclick="fetchIKSearch()">🔍 Search</button>
+                <button class="btn-secondary" onclick="closeModal('ikSearchModal')">Cancel</button>
+            </div>
+            <div class="result-box" id="ikResult" style="display:none">
+                <div id="ikOutput"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 14. Legal Timeline Analysis -->
+    <div class="lex-modal-overlay" id="timelineModal">
+        <div class="lex-modal" style="max-width:760px">
+            <button class="modal-close" onclick="closeModal('timelineModal')">✕</button>
+            <h2>📈 Legal Timeline Analysis</h2>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Trace the complete historical evolution of
+                any Indian law, Act, or legal concept — from origin to present day.</p>
+            <label>Law / Act / Topic *</label>
+            <input type="text" id="timelineTopic"
+                placeholder="e.g. Right to Information Act, POCSO, Article 21, GST, Section 498A IPC">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px">
+                <span style="font-size:11px;color:var(--muted)">Examples:</span>
+                <button class="feat-btn" style="font-size:11px;padding:3px 10px"
+                    onclick="document.getElementById('timelineTopic').value='Right to Information Act 2005'">RTI
+                    Act</button>
+                <button class="feat-btn" style="font-size:11px;padding:3px 10px"
+                    onclick="document.getElementById('timelineTopic').value='POCSO Act'">POCSO</button>
+                <button class="feat-btn" style="font-size:11px;padding:3px 10px"
+                    onclick="document.getElementById('timelineTopic').value='Section 498A IPC dowry cruelty'">498A
+                    IPC</button>
+                <button class="feat-btn" style="font-size:11px;padding:3px 10px"
+                    onclick="document.getElementById('timelineTopic').value='Indian Penal Code to BNS evolution'">IPC→BNS</button>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-primary" id="timelineBtn" onclick="fetchLegalTimeline()">📈 Generate
+                    Timeline</button>
+                <button class="btn-secondary" onclick="closeModal('timelineModal')">Cancel</button>
+            </div>
+            <div class="result-box" id="timelineResult" style="display:none">
+                <div id="timelineOutput"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. Citation Network -->
+    <div class="lex-modal-overlay" id="citationModal">
+        <div class="lex-modal" style="max-width:700px">
+            <button class="modal-close" onclick="closeModal('citationModal')">✕</button>
+            <h2>🕸️ Precedent Citation Network</h2>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Enter a case name, legal principle, or
+                section to see how precedents connect.</p>
+            <label>Case / Topic *</label>
+            <input type="text" id="citationTopic" placeholder="e.g. Maneka Gandhi case, Article 21, Section 138 NI Act">
+            <div class="modal-actions">
+                <button class="btn-primary" id="citationBtn" onclick="fetchCitationNetwork()">Build Network</button>
+                <button class="btn-secondary" onclick="closeModal('citationModal')">Cancel</button>
+            </div>
+            <div class="result-box" id="citationResult" style="display:none">
+                <div id="citationSummary" style="margin-bottom:12px;font-size:13px;line-height:1.6;color:var(--txt)">
+                </div>
+                <div id="citationGraph" style="min-height:220px;overflow-x:auto;padding:8px 0"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 8. Compliance Calendar -->
+    <div class="lex-modal-overlay" id="complianceModal">
+        <div class="lex-modal" style="max-width:640px">
+            <button class="modal-close" onclick="closeModal('complianceModal')">✕</button>
+            <h2>📅 Legal Compliance Calendar</h2>
+            <label>Business Type *</label>
+            <input type="text" id="compBusiness"
+                placeholder="e.g. Private Limited Company, Restaurant, Freelancer, NGO">
+            <label>State</label>
+            <input type="text" id="compState"
+                placeholder="e.g. Maharashtra, Karnataka (or leave blank for general India)">
+            <div class="modal-actions">
+                <button class="btn-primary" id="compBtn" onclick="fetchComplianceCalendar()">Generate Calendar</button>
+                <button class="btn-secondary" onclick="closeModal('complianceModal')">Cancel</button>
+            </div>
+            <div class="result-box" id="compResult" style="display:none">
+                <div id="compTip"
+                    style="margin-bottom:12px;padding:10px;background:var(--gold-dim);border-radius:8px;font-size:13px">
+                </div>
+                <div id="compEvents"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 9. Legal Cost Estimator -->
+    <div class="lex-modal-overlay" id="costModal">
+        <div class="lex-modal">
+            <button class="modal-close" onclick="closeModal('costModal')">✕</button>
+            <h2>💰 Legal Cost Estimator</h2>
+            <label>Case Type *</label>
+            <input type="text" id="costCaseType"
+                placeholder="e.g. Property dispute, Cheque bounce, Divorce, Consumer complaint">
+            <label>Court Level</label>
+            <select id="costCourtLevel">
+                <option>District Court</option>
+                <option>High Court</option>
+                <option>Supreme Court</option>
+                <option>Consumer Forum</option>
+                <option>Labour Court</option>
+                <option>Family Court</option>
+            </select>
+            <label>City / State</label>
+            <input type="text" id="costCity" placeholder="e.g. Mumbai, Delhi, Bengaluru">
+            <label>Claim / Dispute Value (₹) — optional</label>
+            <input type="text" id="costClaim" placeholder="e.g. ₹5,00,000">
+            <div class="modal-actions">
+                <button class="btn-primary" id="costBtn" onclick="fetchCostEstimate()">Estimate Cost</button>
+                <button class="btn-secondary" onclick="closeModal('costModal')">Cancel</button>
+            </div>
+            <div class="result-box" id="costResult" style="display:none">
+                <div id="costOutput"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 10. Two-Sided Case Analyzer -->
+    <div class="lex-modal-overlay" id="twoSidedModal">
+        <div class="lex-modal" style="max-width:700px">
+            <button class="modal-close" onclick="closeModal('twoSidedModal')">✕</button>
+            <h2>⚔️ Two-Sided Case Analyzer</h2>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:12px">See both plaintiff and defendant
+                perspectives with winning probabilities.</p>
+            <label>Describe Your Dispute *</label>
+            <textarea id="twoSidedDispute"
+                placeholder="e.g. My employer refused to pay 3 months salary and terminated me without notice..."></textarea>
+            <label>Your Role in This Dispute</label>
+            <select id="twoSidedRole">
+                <option value="">Not specified</option>
+                <option value="plaintiff">Plaintiff / Complainant</option>
+                <option value="defendant">Defendant / Accused</option>
+            </select>
+            <div class="modal-actions">
+                <button class="btn-primary" id="twoSidedBtn" onclick="fetchTwoSided()">Analyze Both Sides</button>
+                <button class="btn-secondary" onclick="closeModal('twoSidedModal')">Cancel</button>
+            </div>
+            <div id="twoSidedResult" style="display:none;margin-top:16px"></div>
+        </div>
+    </div>
+
+    <!-- 11. Judgment Summarizer -->
+    <div class="lex-modal-overlay" id="judgmentModal">
+        <div class="lex-modal" style="max-width:680px">
+            <button class="modal-close" onclick="closeModal('judgmentModal')">✕</button>
+            <h2>📋 Judgment Summarizer</h2>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Paste a court judgment (up to 6000 chars) to
+                get a structured 1-page brief.</p>
+            <label>Judgment Text *</label>
+            <textarea id="judgmentText" style="min-height:160px"
+                placeholder="Paste the full judgment text here..."></textarea>
+            <div class="modal-actions">
+                <button class="btn-primary" id="judgmentBtn" onclick="fetchJudgmentSummary()">Summarize</button>
+                <button class="btn-secondary" onclick="closeModal('judgmentModal')">Cancel</button>
+            </div>
+            <div class="result-box" id="judgmentResult" style="display:none">
+                <div id="judgmentOutput"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSessionId = null;
+        let fileContext = "";
+        let chatHistoryMem = [];
+
+        // Configure marked options
+        if (typeof marked !== 'undefined') {
+            marked.setOptions({ breaks: true });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkHealth();
+            loadSessions();
+
+            // Theme Toggle
+            const themeBtn = document.getElementById('themeBtn');
+            const savedTheme = localStorage.getItem('LawPilot AI_theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            themeBtn.innerText = savedTheme === 'dark' ? '🌙' : '☀️';
+
+            themeBtn.addEventListener('click', () => {
+                const current = document.documentElement.getAttribute('data-theme');
+                const next = current === 'dark' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', next);
+                localStorage.setItem('LawPilot AI_theme', next);
+                themeBtn.innerText = next === 'dark' ? '🌙' : '☀️';
+            });
+
+            // Enter key support
+            document.getElementById('userInput').addEventListener('keydown', e => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+        });
+
+        function toggleAcc(el) { el.classList.toggle('open'); }
+
+        function openDrawer(id) { document.getElementById(id).classList.add('open'); loadSessions(); }
+        function closeDrawer(id) { document.getElementById(id).classList.remove('open'); }
+
+        function showWelcome(show) {
+            document.getElementById('welcomeScreen').style.display = show ? 'flex' : 'none';
+            document.getElementById('messages').style.display = show ? 'none' : 'flex';
+        }
+
+        async function checkHealth() {
+            try {
+                const r = await fetch('/api/health');
+                const d = await r.json();
+                document.getElementById('status-core').className = `status-dot ${d.status === 'ok' ? 'active' : 'error'}`;
+                document.getElementById('status-faiss').className = `status-dot ${d.modules.module2_rag ? 'active' : 'warn'}`;
+            } catch (e) {
+                document.getElementById('status-core').className = 'status-dot error';
+            }
+        }
+
+        async function loadSessions() {
+            try {
+                const r = await fetch('/api/sessions');
+                const d = await r.json();
+                const html = d.sessions.map(s =>
+                    `<div class="history-item ${s.session_id === currentSessionId ? 'active' : ''}" onclick="loadSession('${s.session_id}');closeDrawer('historyDrawer')">
+                        <span class="history-title" title="${s.title}">${s.title}</span>
+                        <span class="history-delete" onclick="event.stopPropagation();deleteSession('${s.session_id}')">✕</span>
+                    </div>`
+                ).join('');
+                document.getElementById('chatHistory').innerHTML = html || '<div style="color:var(--muted);font-size:13px;padding:8px">No chats yet</div>';
+            } catch (e) { console.error(e); }
+        }
+
+        function newSession() {
+            currentSessionId = null;
+            chatHistoryMem = [];
+            document.getElementById('messages').innerHTML = '';
+            showWelcome(true);
+            clearSources();
+            loadSessions();
+        }
+
+        async function loadSession(sid) {
+            try {
+                const r = await fetch(`/api/session/${sid}`);
+                const d = await r.json();
+                currentSessionId = d.session_id;
+                chatHistoryMem = [];
+
+                let html = '';
+                for (let m of d.messages) {
+                    if (m.role === 'user' || m.role === 'assistant') {
+                        chatHistoryMem.push({ role: m.role, content: m.content });
+                        if (m.role === 'user') {
+                            html += `<div class="message user"><div class="msg-bubble"><p>${escapeHtml(m.content)}</p></div></div>`;
+                        } else {
+                            html += `<div class="message assistant"><div class="msg-bubble">${marked.parse(m.content)}</div>`;
+                            // Render badges if available in metadata
+                            if (m.metadata) {
+                                let b = `<div class="badges">`;
+                                if (m.metadata.language && m.metadata.language !== 'en') b += `<div class="badge">🌐 Translated from ${m.metadata.language}</div>`;
+                                if (m.metadata.compliance && m.metadata.compliance.length) b += `<div class="badge compliance">🚨 Compliance Alert</div>`;
+                                if (m.metadata.verification) {
+                                    b += `<div class="badge verify ${m.metadata.verification.confidence < 60 ? 'warn' : ''}">✅ Verified: ${m.metadata.verification.confidence}%</div>`;
+                                }
+                                b += `</div>`;
+                                html += b;
+                            }
+                            html += `</div>`;
+                        }
+                    }
+                }
+                document.getElementById('messages').innerHTML = html;
+                showWelcome(false);
+                scrollToBottom();
+                clearSources();
+                loadSessions();
+            } catch (e) { console.error(e); }
+        }
+
+        async function deleteSession(sid) {
+            if (!confirm("Delete this chat?")) return;
+            try {
+                await fetch(`/api/session/${sid}/delete`, { method: 'DELETE' });
+                if (sid === currentSessionId) newSession();
+                else loadSessions();
+            } catch (e) { console.error(e); }
+        }
+
+        function setQuery(text) {
+            document.getElementById('userInput').value = text;
+            sendMessage();
+        }
+
+        async function handleFileUpload(e) {
+            const files = Array.from(e.target.files);
+            if (!files.length) return;
+
+            const formData = new FormData();
+            files.forEach(f => formData.append('files[]', f));
+
+            const names = files.map(f => f.name).join(', ');
+            document.getElementById('fileName').innerText = `Uploading ${files.length} file(s)...`;
+            document.getElementById('fileBanner').classList.add('active');
+
+            try {
+                const r = await fetch('/api/upload', { method: 'POST', body: formData });
+                const d = await r.json();
+
+                if (d.error && !d.extracted_text) {
+                    removeFile();
+                    alert("Upload error: " + d.error);
+                } else {
+                    fileContext = d.extracted_text;
+                    const ok = (d.results || []).filter(r => r.ok).map(r => r.filename);
+                    const bad = (d.results || []).filter(r => r.error).map(r => r.filename);
+                    let label = ok.length ? `📎 ${ok.join(', ')}` : names;
+                    if (bad.length) label += ` (${bad.length} failed)`;
+                    document.getElementById('fileName').innerText = label;
+                }
+            } catch (err) {
+                removeFile();
+                alert("Upload failed.");
+            }
+            e.target.value = "";
+        }
+
+        function removeFile() {
+            fileContext = "";
+            document.getElementById('fileBanner').classList.remove('active');
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('userInput');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            // Add to UI
+            showWelcome(false);
+            document.getElementById('messages').insertAdjacentHTML('beforeend',
+                `<div class="message user"><div class="msg-bubble"><p>${escapeHtml(msg)}</p></div></div>`
+            );
+            input.value = '';
+            input.style.height = '';
+            scrollToBottom();
+
+            // Show typing
+            document.getElementById('typingIndicator').classList.add('active');
+            document.getElementById('sendBtn').disabled = true;
+
+            try {
+                const req = {
+                    message: msg,
+                    model: document.getElementById('modelSelect').value,
+                    response_language: document.getElementById('langSelect').value,
+                    session_id: currentSessionId,
+                    file_context: fileContext,
+                    history: chatHistoryMem
+                };
+
+                const r = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(req)
+                });
+                const d = await r.json();
+
+                if (d.error) {
+                    addAssistantMessage("Error: " + d.error);
+                } else {
+                    currentSessionId = d.session_id;
+                    chatHistoryMem.push({ role: 'user', content: msg });
+                    chatHistoryMem.push({ role: 'assistant', content: d.answer });
+
+                    let badges = [];
+                    if (d.language && d.language !== 'en') badges.push(`<div class="badge">🌐 Translated from ${d.language}</div>`);
+                    if (d.compliance && d.compliance.length > 0) badges.push(`<div class="badge compliance">🚨 Non-compliant detected</div>`);
+                    if (d.ipc_mapping) badges.push(`<div class="badge">⚡ IPC → BNS applied</div>`);
+                    if (d.verification) badges.push(`<div class="badge verify ${d.verification.confidence < 60 ? 'warn' : ''}">✅ Verified: ${d.verification.confidence}%</div>`);
+
+                    addAssistantMessage(d.answer, badges.join(''));
+                    updateSources(d);
+                    loadSessions();
+                    if (d.distress) showDistressBanner(d.distress);
+                }
+            } catch (err) {
+                addAssistantMessage("Network or server error. Please try again.");
+            }
+
+            document.getElementById('typingIndicator').classList.remove('active');
+            document.getElementById('sendBtn').disabled = false;
+        }
+
+        function addAssistantMessage(text, badgesBlock = "") {
+            const html = `
+                <div class="message assistant">
+                    <div class="msg-bubble">
+                        ${marked.parse(text)}
+                        ${badgesBlock ? `<div class="badges">${badgesBlock}</div>` : ''}
+                    </div>
+                </div>`;
+            document.getElementById('messages').insertAdjacentHTML('beforeend', html);
+            scrollToBottom();
+        }
+
+        function scrollToBottom() {
+            const el = document.getElementById('messages');
+            el.scrollTop = el.scrollHeight;
+        }
+
+        function clearSources() {
+            document.getElementById('emptySources').style.display = 'block';
+            document.getElementById('sourcesPanel').style.display = 'none';
+        }
+
+        function updateSources(d) {
+            document.getElementById('emptySources').style.display = 'none';
+            document.getElementById('sourcesPanel').style.display = 'block';
+
+            // Legal Sections
+            const sEl = document.getElementById('srcSections');
+            if (d.legal_sections && d.legal_sections.length) {
+                sEl.innerHTML = d.legal_sections.map(s =>
+                    `<div class="source-card"><div class="source-card-title">Retrieved Source</div><div class="source-card-desc">${escapeHtml(s.text.substring(0, 150))}...</div></div>`
+                ).join('');
+            } else { sEl.innerHTML = '<div class="source-card-desc">No sections retrieved.</div>'; }
+
+            // Cases
+            const cEl = document.getElementById('srcCases');
+            if (d.similar_cases && d.similar_cases.length) {
+                cEl.innerHTML = d.similar_cases.map(c =>
+                    `<div class="source-card"><div class="source-card-title">${escapeHtml(c.case_name)} (${c.year})</div><div class="source-card-desc">${escapeHtml(c.legal_principle)}</div></div>`
+                ).join('');
+            } else { cEl.innerHTML = '<div class="source-card-desc">No offline cases found.</div>'; }
+
+            // Live Cases
+            const lcEl = document.getElementById('srcLiveCases');
+            if (d.live_cases && d.live_cases.length) {
+                lcEl.innerHTML = d.live_cases.map(c =>
+                    `<div class="source-card"><div class="source-card-title">${escapeHtml(c.title || 'Live Case')}</div><div class="source-card-desc">${escapeHtml(c.snippet || '')}</div><a href="${c.url}" target="_blank" style="font-size:11px; color:var(--blue);">Read more</a></div>`
+                ).join('');
+                lcEl.parentElement.style.display = 'block';
+            } else {
+                lcEl.innerHTML = '<div class="source-card-desc">No live cases fetched.</div>';
+                lcEl.parentElement.style.display = 'none';
+            }
+
+            // Statutes
+            const stEl = document.getElementById('srcStatutes');
+            if (d.statutes && d.statutes.length) {
+                stEl.innerHTML = d.statutes.map(s =>
+                    `<div class="source-card"><div class="source-card-title">${escapeHtml(s.title)} (${escapeHtml(s.act)})</div><div class="source-card-desc">${escapeHtml(s.description)}</div></div>`
+                ).join('');
+            } else { stEl.innerHTML = '<div class="source-card-desc">No specific statutes linked.</div>'; }
+        }
+
+        function escapeHtml(unsafe) {
+            if (!unsafe) return "";
+            return unsafe
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        /* ══════════ MODAL HELPERS ══════════ */
+        function openModal(id) { document.getElementById(id).classList.add('open'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+        // Close on overlay click
+        document.querySelectorAll('.lex-modal-overlay').forEach(el =>
+            el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); })
+        );
+
+        /* ══════════ VOICE INPUT ══════════ */
+        (function initVoice() {
+            const micBtn = document.getElementById('micBtn');
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) { micBtn.title = 'Voice not supported in this browser'; micBtn.style.opacity = '0.3'; return; }
+            const recog = new SpeechRecognition();
+            recog.continuous = false;
+            recog.interimResults = false;
+            let listening = false;
+            micBtn.addEventListener('click', () => {
+                if (listening) { recog.stop(); return; }
+                const langCode = document.getElementById('langSelect').value;
+                const langMap = { hi: 'hi-IN', ta: 'ta-IN', te: 'te-IN', ml: 'ml-IN', kn: 'kn-IN', bn: 'bn-IN', mr: 'mr-IN', gu: 'gu-IN', pa: 'pa-IN', ur: 'ur-PK', en: 'en-IN' };
+                recog.lang = langMap[langCode] || 'en-IN';
+                recog.start();
+            });
+            recog.addEventListener('start', () => { listening = true; micBtn.classList.add('listening'); micBtn.title = 'Listening... click to stop'; });
+            recog.addEventListener('end', () => { listening = false; micBtn.classList.remove('listening'); micBtn.title = 'Voice Input'; });
+            recog.addEventListener('result', e => {
+                const txt = e.results[0][0].transcript;
+                document.getElementById('userInput').value = txt;
+            });
+            recog.addEventListener('error', e => { console.warn('Speech error', e.error); listening = false; micBtn.classList.remove('listening'); });
+        })();
+
+        /* ══════════ DOCUMENT GENERATOR ══════════ */
+        async function generateDoc() {
+            const btn = document.getElementById('docGenBtn');
+            const situation = document.getElementById('docSituation').value.trim();
+            if (!situation) { alert('Please describe the situation'); return; }
+            btn.disabled = true; btn.textContent = 'Generating...';
+            try {
+                const r = await fetch('/api/generate-doc', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        doc_type: document.getElementById('docType').value,
+                        situation,
+                        name: document.getElementById('docName').value,
+                        address: document.getElementById('docAddress').value,
+                    })
+                });
+                const d = await r.json();
+                if (d.error) { alert('Error: ' + d.error); return; }
+                document.getElementById('docOutput').textContent = d.document;
+                document.getElementById('docResult').classList.add('show');
+            } catch (e) { alert('Request failed'); }
+            finally { btn.disabled = false; btn.textContent = 'Generate Document'; }
+        }
+        function copyDoc() {
+            navigator.clipboard.writeText(document.getElementById('docOutput').textContent)
+                .then(() => alert('Document copied to clipboard!'));
+        }
+
+        /* ══════════ RISK SCORER ══════════ */
+        async function scoreRisk() {
+            const btn = document.getElementById('riskBtn');
+            const text = document.getElementById('riskText').value.trim();
+            if (!text) { alert('Please paste contract text'); return; }
+            btn.disabled = true; btn.textContent = 'Analyzing...';
+            try {
+                const r = await fetch('/api/risk-score', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text })
+                });
+                const d = await r.json();
+                if (d.error) { alert(d.error); return; }
+                const colorClass = d.risk_score <= 3 ? 'risk-low' : d.risk_score <= 6 ? 'risk-med' : 'risk-high';
+                document.getElementById('riskDial').className = 'risk-dial ' + colorClass;
+                document.getElementById('riskDial').textContent = d.risk_score + '/10 ' + (d.risk_level || '');
+                document.getElementById('riskSummary').textContent = d.summary || '';
+                let issHtml = d.risks?.length ? '<strong>Issues Found:</strong>' + d.risks.map(r =>
+                    `<div class="issue-row issue-${r.severity || 'yellow'}"><strong>${escapeHtml(r.clause)}</strong> — ${escapeHtml(r.issue)}<br><small style="color:var(--muted)">${escapeHtml(r.recommendation)}</small></div>`).join('') : '';
+                document.getElementById('riskIssues').innerHTML = issHtml;
+                document.getElementById('riskMissing').innerHTML = d.missing_clauses?.length ?
+                    '<strong>⚠️ Missing Clauses:</strong><ul style="margin:6px 0 0 16px;font-size:13px">' + d.missing_clauses.map(c => `<li>${escapeHtml(c)}</li>`).join('') + '</ul>' : '';
+                document.getElementById('riskPositive').innerHTML = d.positive_clauses?.length ?
+                    '<strong style="color:var(--green)">✅ Positive Clauses:</strong><ul style="margin:6px 0 0 16px;font-size:13px;color:var(--green)">' + d.positive_clauses.map(c => `<li>${escapeHtml(c)}</li>`).join('') + '</ul>' : '';
+                document.getElementById('riskResult').classList.add('show');
+            } catch (e) { alert('Request failed'); }
+            finally { btn.disabled = false; btn.textContent = 'Analyze Risk'; }
+        }
+
+        /* ══════════ LIMITATION CALC ══════════ */
+        async function calcLimitation() {
+            const btn = document.getElementById('limBtn');
+            const offense = document.getElementById('limSituation').value.trim();
+            if (!offense) { alert('Please describe the incident'); return; }
+            btn.disabled = true; btn.textContent = 'Calculating...';
+            try {
+                const r = await fetch('/api/limitation', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ offense, date: document.getElementById('limDate').value })
+                });
+                const d = await r.json();
+                if (d.error) { alert(d.error); return; }
+                document.getElementById('limPriority').innerHTML = '⚡ <strong>Priority Action:</strong> ' + escapeHtml(d.priority_action || '');
+                const dlHtml = (d.deadlines || []).map(dl => {
+                    const cls = dl.status === 'urgent' ? 'status-urgent' : dl.status === 'expired' ? 'status-expired' : dl.status === 'active' ? 'status-active' : '';
+                    const daysLabel = dl.days_remaining === null ? '' : dl.days_remaining < 0 ? `<span style="color:var(--red)">Expired</span>` : `<span style="color:${dl.days_remaining < 60 ? 'var(--red)' : 'var(--green)'}">${dl.days_remaining} days left</span>`;
+                    return `<div class="deadline-row ${cls}"><div><strong>${escapeHtml(dl.forum)}</strong><br><small style="color:var(--muted)">${escapeHtml(dl.law || '')} — ${escapeHtml(dl.period || '')}</small></div><div style="text-align:right">${escapeHtml(dl.deadline_date || '')}<br>${daysLabel}</div></div>`;
+                }).join('');
+                document.getElementById('limDeadlines').innerHTML = dlHtml;
+                document.getElementById('limResult').classList.add('show');
+            } catch (e) { alert('Request failed'); }
+            finally { btn.disabled = false; btn.textContent = 'Calculate Deadlines'; }
+        }
+
+        /* ══════════ CLAUSE EXPLAINER ══════════ */
+        async function explainClause() {
+            const btn = document.getElementById('clauseBtn');
+            const clause = document.getElementById('clauseText').value.trim();
+            if (!clause) { alert('Please paste a clause'); return; }
+            btn.disabled = true; btn.textContent = 'Analyzing...';
+            try {
+                const r = await fetch('/api/explain-clause', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ clause, doc_type: document.getElementById('clauseDocType').value })
+                });
+                const d = await r.json();
+                if (d.error) { alert(d.error); return; }
+                const rlColor = d.risk_level === 'Low' ? 'var(--green)' : d.risk_level === 'High' ? 'var(--red)' : 'var(--orange)';
+                let html = `
+                    <div style="margin-bottom:12px">
+                        <span style="background:rgba(212,168,83,.15);border:1px solid var(--gold);border-radius:6px;padding:3px 10px;font-size:12px">Favorable to: ${escapeHtml(d.favorable_to || '–')}</span>
+                        <span style="margin-left:8px;background:rgba(0,0,0,.2);border-radius:6px;padding:3px 10px;font-size:12px;color:${rlColor}">Risk: ${escapeHtml(d.risk_level || '–')}</span>
+                        <span style="margin-left:8px;color:var(--muted);font-size:12px">Standard? ${escapeHtml(d.is_standard || '–')}</span>
+                    </div>
+                    <p style="font-size:14px;line-height:1.6;margin-bottom:12px">${escapeHtml(d.plain_english || '')}</p>
+                    <p style="font-size:13px;color:var(--muted);margin-bottom:12px">${escapeHtml(d.risk_explanation || '')}</p>`;
+                if (d.red_flags?.length) html += `<div class="issue-row issue-red">🚩 Red Flags: ${d.red_flags.map(escapeHtml).join(', ')}</div>`;
+                if (d.negotiation_tips?.length) html += `<div style="margin-top:10px"><strong>💬 Negotiation Tips:</strong><ul style="margin:6px 0 0 16px;font-size:13px">${d.negotiation_tips.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul></div>`;
+                document.getElementById('clauseOutput').innerHTML = html;
+                document.getElementById('clauseResult').classList.add('show');
+            } catch (e) { alert('Request failed'); }
+            finally { btn.disabled = false; btn.textContent = 'Explain Clause'; }
+        }
+
+        /* ══════════ FIR ANALYZER ══════════ */
+        let firFileContext = '';
+        async function handleFirUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const fd = new FormData(); fd.append('file', file);
+            document.getElementById('firFileStatus').textContent = 'Uploading...';
+            const r = await fetch('/api/upload', { method: 'POST', body: fd });
+            const d = await r.json();
+            if (d.error) { document.getElementById('firFileStatus').textContent = 'Error: ' + d.error; firFileContext = ''; }
+            else { firFileContext = d.extracted_text; document.getElementById('firFileStatus').textContent = '✅ File ready: ' + file.name; }
+        }
+        async function analyzeFir() {
+            const btn = document.getElementById('firBtn');
+            const text = firFileContext || document.getElementById('firText').value.trim();
+            if (!text) { alert('Please upload an FIR file or paste FIR text'); return; }
+            btn.disabled = true; btn.textContent = 'Analyzing...';
+            try {
+                const r = await fetch('/api/analyze-fir', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text })
+                });
+                const d = await r.json();
+                if (d.error) { alert(d.error); return; }
+                let html = `<p style="font-size:14px;line-height:1.6;margin-bottom:12px;border-left:3px solid var(--gold);padding-left:10px">${escapeHtml(d.summary || '')}</p>`;
+                if (d.sections_applied?.length) {
+                    html += '<strong>Sections Applied:</strong>';
+                    html += d.sections_applied.map(s => `<div class="issue-row ${s.correct ? 'issue-green' : 'issue-red'}"><strong>${escapeHtml(s.section)} ${escapeHtml(s.act)}</strong> — ${escapeHtml(s.description)}<br><small>${escapeHtml(s.reason || '')}</small></div>`).join('');
+                }
+                if (d.wrongly_added?.length) html += `<div class="issue-row issue-red" style="margin-top:8px">❌ <strong>Wrongly Added:</strong> ${d.wrongly_added.map(escapeHtml).join(', ')}</div>`;
+                if (d.likely_missing?.length) html += `<div class="issue-row issue-yellow" style="margin-top:4px">⚠️ <strong>Likely Missing:</strong> ${d.likely_missing.map(escapeHtml).join(', ')}</div>`;
+                html += `<div style="margin-top:12px;font-size:13px"><span style="background:${d.bail_eligibility?.includes('Bailable') ? 'rgba(52,211,153,.15)' : 'rgba(248,113,113,.15)'};border-radius:6px;padding:4px 10px">Bail: ${escapeHtml(d.bail_eligibility || 'N/A')}</span></div>`;
+                if (d.accused_rights?.length) html += `<div style="margin-top:10px"><strong>⚖️ Accused Rights:</strong><ul style="margin:4px 0 0 16px;font-size:13px">${d.accused_rights.map(r => `<li>${escapeHtml(r)}</li>`).join('')}</ul></div>`;
+                document.getElementById('firOutput').innerHTML = html;
+                document.getElementById('firResult').classList.add('show');
+            } catch (e) { alert('Request failed'); }
+            finally { btn.disabled = false; btn.textContent = 'Analyze FIR'; }
+        }
+
+        /* ══════════ OUTCOME PREDICTOR ══════════ */
+        async function predictOutcome() {
+            const btn = document.getElementById('outcomeBtn');
+            const offense = document.getElementById('outcomeOffense').value.trim();
+            if (!offense) { alert('Please describe the offense'); return; }
+            btn.disabled = true; btn.textContent = 'Predicting...';
+            try {
+                const r = await fetch('/api/predict-outcome', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        offense,
+                        court_level: document.getElementById('outcomeCourtLevel').value,
+                        state: document.getElementById('outcomeState').value,
+                        details: document.getElementById('outcomeDetails').value
+                    })
+                });
+                const d = await r.json();
+                if (d.error) { alert(d.error); return; }
+                const bail = d.bail_probability ?? 50;
+                const conv = d.conviction_probability ?? 50;
+                let html = `
+                    <div class="prob-bar-wrap">
+                        <div class="prob-bar-label">🔑 Bail Probability: <strong>${bail}%</strong></div>
+                        <div class="prob-bar"><div class="prob-bar-fill" style="width:${bail}%;background:${bail > 60 ? 'var(--green)' : bail > 30 ? 'var(--orange)' : 'var(--red)'}"></div></div>
+                    </div>
+                    <div class="prob-bar-wrap">
+                        <div class="prob-bar-label">⚖️ Conviction Probability: <strong>${conv}%</strong></div>
+                        <div class="prob-bar"><div class="prob-bar-fill" style="width:${conv}%;background:${conv < 40 ? 'var(--green)' : conv < 70 ? 'var(--orange)' : 'var(--red)'}"></div></div>
+                    </div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+                        <span style="background:var(--card);border:1px solid var(--bdr);border-radius:6px;padding:4px 10px;font-size:12px">📅 Sentence: ${escapeHtml(d.sentence_range || '–')}</span>
+                        <span style="background:var(--card);border:1px solid var(--bdr);border-radius:6px;padding:4px 10px;font-size:12px">⏱️ Timeline: ${escapeHtml(d.typical_timeline || '–')}</span>
+                        <span style="background:var(--card);border:1px solid var(--bdr);border-radius:6px;padding:4px 10px;font-size:12px">🎯 Confidence: ${d.confidence || '–'}%</span>
+                    </div>`;
+                if (d.key_factors_for_accused?.length) html += `<div class="issue-row issue-green"><strong>✅ Factors in favour:</strong><ul style="margin:4px 0 0 16px">${d.key_factors_for_accused.map(f => `<li>${escapeHtml(f)}</li>`).join('')}</ul></div>`;
+                if (d.key_factors_against_accused?.length) html += `<div class="issue-row issue-red" style="margin-top:4px"><strong>❌ Factors against:</strong><ul style="margin:4px 0 0 16px">${d.key_factors_against_accused.map(f => `<li>${escapeHtml(f)}</li>`).join('')}</ul></div>`;
+                if (d.recommended_strategy) html += `<div class="issue-row issue-yellow" style="margin-top:4px">💡 <strong>Strategy:</strong> ${escapeHtml(d.recommended_strategy)}</div>`;
+                html += `<p style="font-size:11px;color:var(--muted);margin-top:10px">${escapeHtml(d.disclaimer || '')}</p>`;
+                document.getElementById('outcomeOutput').innerHTML = html;
+                document.getElementById('outcomeResult').classList.add('show');
+            } catch (e) { alert('Request failed'); }
+            finally { btn.disabled = false; btn.textContent = 'Predict Outcome'; }
+        }
+
+        // ── Distress Banner ──────────────────────────────────────────────────
+        function showDistressBanner(distress) {
+            if (!distress || !distress.detected) return;
+            const banner = document.getElementById('distressBanner');
+            const lines = document.getElementById('distressHelplines');
+            lines.innerHTML = distress.helplines.map(([name, num]) =>
+                `<div><strong>${escapeHtml(name)}:</strong> <a href="tel:${num}" style="color:#ffe;font-weight:700">${num}</a></div>`
+            ).join('');
+            banner.style.display = 'block';
+            setTimeout(() => { banner.style.display = 'none'; }, 30000);
+        }
+
+        // ── Citation Network ─────────────────────────────────────────────────
+        async function fetchCitationNetwork() {
+            const topic = document.getElementById('citationTopic').value.trim();
+            if (!topic) { alert('Please enter a legal topic'); return; }
+            const btn = document.getElementById('citationBtn');
+            btn.disabled = true; btn.textContent = 'Building…';
+            try {
+                const r = await fetch('/api/citation-network', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic })
+                });
+                const d = await r.json();
+                if (d.error) { alert(d.error); return; }
+                document.getElementById('citationSummary').innerHTML =
+                    `<strong>📌 ${escapeHtml(d.root?.label || topic)}</strong> (${escapeHtml(d.root?.year || '')} · ${escapeHtml(d.root?.court || '')})<br>${escapeHtml(d.root?.significance || '')}` +
+                    `<hr style="border-color:var(--bdr);margin:10px 0"><strong>Evolution:</strong> ${escapeHtml(d.summary || '')}`;
+                // Build simple visual node list
+                let graph = `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">`;
+                const typeColor = { cited_by: 'var(--blue)', overruled: 'var(--red)', followed: 'var(--green)', distinguished: 'var(--gold)' };
+                graph += `<div style="background:var(--gold);color:#000;border-radius:20px;padding:6px 14px;font-size:12px;font-weight:700">⭐ ${escapeHtml(d.root?.label || topic)} (${escapeHtml(d.root?.year || '')})</div>`;
+                (d.nodes || []).forEach(n => {
+                    const col = typeColor[n.type] || 'var(--card)';
+                    graph += `<div style="background:var(--card);border:1.5px solid ${col};border-radius:20px;padding:5px 12px;font-size:12px">
+                        <span style="color:${col};font-weight:700">${escapeHtml(n.type || '')}</span> · ${escapeHtml(n.label)} (${escapeHtml(n.year || '')}) · ${escapeHtml(n.court || '')}
+                    </div>`;
+                });
+                graph += `</div>`;
+                if (d.edges?.length) {
+                    graph += `<div style="margin-top:12px;font-size:12px;color:var(--muted)"><strong>Relations:</strong> `;
+                    graph += d.edges.map(e => `${escapeHtml(e.from)} → <em>${escapeHtml(e.relation)}</em> → ${escapeHtml(e.to)}`).join(' &nbsp;|&nbsp; ');
+                    graph += `</div>`;
+                }
+                document.getElementById('citationGraph').innerHTML = graph;
+                document.getElementById('citationResult').style.display = 'block';
+            } catch (e) { alert('Request failed: ' + e.message); }
+            finally { btn.disabled = false; btn.textContent = 'Build Network'; }
+        }
+
+        // ── Compliance Calendar ──────────────────────────────────────────────
+        async function fetchComplianceCalendar() {
+            const business = document.getElementById('compBusiness').value.trim();
+            if (!business) { alert('Please enter your business type'); return; }
+            const btn = document.getElementById('compBtn');
+            btn.disabled = true; btn.textContent = 'Generating…';
+            try {
+                const r = await fetch('/api/compliance-calendar', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ business_type: business, state: document.getElementById('compState').value.trim() })
+                });
+                const d = await r.json();
+                if (d.error) { alert(d.error); return; }
+                document.getElementById('compTip').innerHTML = `💡 <strong>Key Tip:</strong> ${escapeHtml(d.tip || '')}`;
+                const priColor = { high: 'var(--red)', medium: 'var(--gold)', low: 'var(--green)' };
+                const evHtml = (d.events || []).map(e => {
+                    const col = priColor[e.priority] || 'var(--muted)';
+                    return `<div style="display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--bdr)">
+                        <div>
+                            <div style="font-weight:600;font-size:13px">${escapeHtml(e.title)}</div>
+                            <div style="font-size:11px;color:var(--muted)">${escapeHtml(e.law || '')} · ${escapeHtml(e.frequency || '')}</div>
+                            <div style="font-size:11px;color:var(--red);margin-top:2px">Penalty: ${escapeHtml(e.penalty || '')}</div>
+                        </div>
+                        <div style="text-align:right;min-width:110px">
+                            <div style="font-size:12px;font-weight:700">${escapeHtml(e.due_date || '')}</div>
+                            <div style="font-size:11px;color:${col};font-weight:600;text-transform:uppercase">${escapeHtml(e.priority || '')}</div>
+                        </div>
+                    </div>`;
+                }).join('');
+                document.getElementById('compEvents').innerHTML = evHtml || '<p style="color:var(--muted)">No events found.</p>';
+                document.getElementById('compResult').style.display = 'block';
+            } catch (e) { alert('Request failed: ' + e.message); }
+            finally { btn.disabled = false; btn.textContent = 'Generate Calendar'; }
+        }
+
+        // ── Cost Estimator ───────────────────────────────────────────────────
+        async function fetchCostEstimate() {
+            const caseType = document.getElementById('costCaseType').value.trim();
+            if (!caseType) { alert('Please enter the case type'); return; }
+            const btn = document.getElementById('costBtn');
+            btn.disabled = true; btn.textContent = 'Estimating…';
+            try {
+                const r = await fetch('/api/cost-estimate', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        case_type: caseType,
+                        court_level: document.getElementById('costCourtLevel').value,
+                        city: document.getElementById('costCity').value,
+                        claim_value: document.getElementById('costClaim').value
+                    })
+                });
+                const d = await r.json();
+                if (d.error) { alert(d.error); return; }
+                let html = `<h3 style="color:var(--gold);margin-bottom:10px">💰 Estimated Cost Breakdown</h3>`;
+                html += `<table style="width:100%;font-size:13px;border-collapse:collapse">
+                    <thead><tr style="border-bottom:1px solid var(--bdr)">
+                        <th style="text-align:left;padding:6px 0">Item</th>
+                        <th style="text-align:right;padding:6px 0">Min</th>
+                        <th style="text-align:right;padding:6px 0">Max</th>
+                    </tr></thead><tbody>`;
+                (d.breakdown || []).forEach(b => {
+                    html += `<tr style="border-bottom:1px solid var(--bdr)">
+                        <td style="padding:7px 0">${escapeHtml(b.item)}<br><small style="color:var(--muted)">${escapeHtml(b.note || '')}</small></td>
+                        <td style="text-align:right;padding:7px 0">₹${(b.min || 0).toLocaleString()}</td>
+                        <td style="text-align:right;padding:7px 0">₹${(b.max || 0).toLocaleString()}</td>
+                    </tr>`;
+                });
+                html += `<tr style="font-weight:700;color:var(--gold)"><td>Total Estimate</td>
+                    <td style="text-align:right">₹${(d.total_min || 0).toLocaleString()}</td>
+                    <td style="text-align:right">₹${(d.total_max || 0).toLocaleString()}</td></tr></tbody></table>`;
+                html += `<div style="margin-top:12px;font-size:13px"><strong>⏱ Duration:</strong> ${escapeHtml(d.typical_duration || '')} &nbsp;|&nbsp; <strong>💡 Worth it?</strong> ${escapeHtml(d.worth_it_analysis || '')}</div>`;
+                if (d.money_saving_tips?.length) html += `<div style="margin-top:10px"><strong>💰 Save Money:</strong><ul style="margin:4px 0 0 16px;font-size:12px">${d.money_saving_tips.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul></div>`;
+                if (d.free_options) html += `<div class="issue-row issue-green" style="margin-top:8px">🆓 <strong>Free Options:</strong> ${escapeHtml(d.free_options)}</div>`;
+                document.getElementById('costOutput').innerHTML = html;
+                document.getElementById('costResult').style.display = 'block';
+            } catch (e) { alert('Request failed: ' + e.message); }
+            finally { btn.disabled = false; btn.textContent = 'Estimate Cost'; }
+        }
+
+        // ── Two-Sided Analyzer ───────────────────────────────────────────────
+        async function fetchTwoSided() {
+            const dispute = document.getElementById('twoSidedDispute').value.trim();
+            if (!dispute) { alert('Please describe the dispute'); return; }
+            const btn = document.getElementById('twoSidedBtn');
+            btn.disabled = true; btn.textContent = 'Analyzing…';
+            try {
+                const r = await fetch('/api/two-sided', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ dispute, role: document.getElementById('twoSidedRole').value })
+                });
+                const d = await r.json();
+                if (d.error) { alert(d.error); return; }
+                const sideCard = (side, data, color, icon) => {
+                    const prob = data.winning_probability ?? 50;
+                    return `<div style="flex:1;min-width:260px;background:var(--card);border:1.5px solid ${color};border-radius:12px;padding:14px">
+                        <div style="font-weight:700;font-size:14px;color:${color};margin-bottom:8px">${icon} ${side} <span style="float:right;font-size:20px;font-weight:800">${prob}%</span></div>
+                        <div style="background:var(--bg);border-radius:8px;height:6px;margin-bottom:10px"><div style="background:${color};width:${prob}%;height:100%;border-radius:8px"></div></div>
+                        <strong style="font-size:12px">Arguments:</strong>
+                        <ul style="font-size:12px;margin:4px 0 8px 16px">${(data.strongest_arguments || []).map(a => `<li>${escapeHtml(a)}</li>`).join('')}</ul>
+                        <strong style="font-size:12px">Key Sections:</strong> <span style="font-size:12px;color:var(--muted)">${(data.key_sections || []).join(', ')}</span><br>
+                        <strong style="font-size:12px;color:var(--red)">⚠ Weakness:</strong> <span style="font-size:12px">${escapeHtml((data.weaknesses || [])[0] || '')}</span><br>
+                        <div style="margin-top:8px;font-size:12px;font-style:italic;color:var(--muted)">💡 ${escapeHtml(data.strategy || '')}</div>
+                    </div>`;
+                };
+                let html = `<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+                    ${sideCard('Plaintiff', 'var(--blue)', '🔵', d.plaintiff)}
+                    ${sideCard('Defendant', 'var(--red)', '🔴', d.defendant)}
+                </div>
+                <div class="issue-row issue-yellow">⚖️ <strong>Neutral View:</strong> ${escapeHtml(d.neutral_assessment || '')}</div>
+                <div class="issue-row issue-green" style="margin-top:6px">🤝 <strong>Best Resolution:</strong> ${escapeHtml(d.recommended_resolution || '')}</div>`;
+                // Fix sideCard: pass data object correctly
+                html = `<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px">` +
+                    sideCard('Plaintiff', d.plaintiff, 'var(--blue)', '🔵') +
+                    sideCard('Defendant', d.defendant, 'var(--red)', '🔴') +
+                    `</div>
+                <div class="issue-row issue-yellow">⚖️ <strong>Neutral View:</strong> ${escapeHtml(d.neutral_assessment || '')}</div>
+                <div class="issue-row issue-green" style="margin-top:6px">🤝 <strong>Best Resolution:</strong> ${escapeHtml(d.recommended_resolution || '')}</div>`;
+                const out = document.getElementById('twoSidedResult');
+                out.innerHTML = html; out.style.display = 'block';
+            } catch (e) { alert('Request failed: ' + e.message); }
+            finally { btn.disabled = false; btn.textContent = 'Analyze Both Sides'; }
+        }
+
+        // ── Judgment Summarizer ──────────────────────────────────────────────
+        async function fetchJudgmentSummary() {
+            const text = document.getElementById('judgmentText').value.trim();
+            if (!text) { alert('Please paste the judgment text'); return; }
+            const btn = document.getElementById('judgmentBtn');
+            btn.disabled = true; btn.textContent = 'Summarizing…';
+            try {
+                const r = await fetch('/api/summarize-judgment', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text })
+                });
+                const d = await r.json();
+                if (d.error) { alert(d.error); return; }
+                let html = `<h3 style="color:var(--gold);margin-bottom:4px">📋 ${escapeHtml(d.case_name || 'Judgment Brief')}</h3>
+                    <div style="font-size:12px;color:var(--muted);margin-bottom:12px">${escapeHtml(d.citation || '')} · ${escapeHtml(d.court || '')} · ${escapeHtml(d.date || '')} · ${escapeHtml(d.bench || '')}</div>`;
+                if (d.key_facts?.length) html += `<div class="issue-row"><strong>📌 Key Facts:</strong><ul style="margin:4px 0 0 16px;font-size:12px">${d.key_facts.map(f => `<li>${escapeHtml(f)}</li>`).join('')}</ul></div>`;
+                if (d.legal_issues?.length) html += `<div class="issue-row" style="margin-top:6px"><strong>⚖️ Legal Issues:</strong><ul style="margin:4px 0 0 16px;font-size:12px">${d.legal_issues.map(i => `<li>${escapeHtml(i)}</li>`).join('')}</ul></div>`;
+                if (d.ratio_decidendi) html += `<div class="issue-row issue-yellow" style="margin-top:6px"><strong>📖 Ratio Decidendi:</strong> ${escapeHtml(d.ratio_decidendi)}</div>`;
+                if (d.ruling) html += `<div class="issue-row issue-green" style="margin-top:6px"><strong>✅ Ruling:</strong> ${escapeHtml(d.ruling)}</div>`;
+                if (d.sections_applied?.length) html += `<div style="margin-top:8px;font-size:12px"><strong>Sections Applied:</strong> ${d.sections_applied.map(s => escapeHtml(s)).join(' · ')}</div>`;
+                if (d.impact) html += `<div class="issue-row issue-red" style="margin-top:6px"><strong>🌐 Impact:</strong> ${escapeHtml(d.impact)}</div>`;
+                if (d.dissent) html += `<div class="issue-row" style="margin-top:6px"><strong>🗣 Dissent:</strong> ${escapeHtml(d.dissent)}</div>`;
+                if (d.plain_english) html += `<div style="margin-top:12px;padding:12px;background:var(--card);border-radius:8px;font-size:13px;line-height:1.6"><strong>💬 In Simple Words:</strong><br>${escapeHtml(d.plain_english)}</div>`;
+                document.getElementById('judgmentOutput').innerHTML = html;
+                document.getElementById('judgmentResult').style.display = 'block';
+            } catch (e) { alert('Request failed: ' + e.message); }
+            finally { btn.disabled = false; btn.textContent = 'Summarize'; }
+        }
+
+        // ── eCourts Case Status ──────────────────────────────────────────────
+        async function fetchCaseStatus() {
+            const cnr = document.getElementById('cnrInput').value.trim().toUpperCase();
+            if (!cnr) { alert('Please enter a CNR number'); return; }
+            const btn = document.getElementById('cnrBtn');
+            btn.disabled = true; btn.textContent = 'Looking up…';
+            try {
+                const r = await fetch('/api/case-status', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cnr })
+                });
+                const d = await r.json();
+                if (!d.configured) {
+                    document.getElementById('cnrOutput').innerHTML =
+                        `<div class="issue-row issue-yellow">⚙️ <strong>Not configured.</strong> Add your <code>ECOURTS_API_KEY</code> to <code>.env</code> and restart.<br>
+                        Get a free key at <a href="https://ecourtsindia.com" target="_blank" style="color:var(--gold)">ecourtsindia.com</a></div>`;
+                    document.getElementById('cnrResult').style.display = 'block';
+                    return;
+                }
+                if (d.error) { alert(d.error); return; }
+                const statusColor = d.status?.toLowerCase().includes('dispos') ? 'var(--green)' : 'var(--gold)';
+                let html = `
+                    <h3 style="color:var(--gold);margin-bottom:8px">🏛️ ${escapeHtml(d.case_type || '')} — ${escapeHtml(d.case_number || cnr)}</h3>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;margin-bottom:12px">
+                        <div><strong>Court:</strong> ${escapeHtml(d.court || '')}</div>
+                        <div><strong>District:</strong> ${escapeHtml(d.district || '')} · ${escapeHtml(d.state || '')}</div>
+                        <div><strong>Petitioner:</strong> ${escapeHtml(d.petitioner || '')}</div>
+                        <div><strong>Respondent:</strong> ${escapeHtml(d.respondent || '')}</div>
+                        <div><strong>Judge:</strong> ${escapeHtml(d.judge || '')}</div>
+                        <div><strong>Advocate:</strong> ${escapeHtml(d.advocate || '')}</div>
+                        <div><strong>Filed:</strong> ${escapeHtml(d.filing_date || '')}</div>
+                        <div><strong>Next Date:</strong> <span style="color:var(--gold);font-weight:700">${escapeHtml(d.next_date || '—')}</span></div>
+                    </div>
+                    <div style="padding:10px;background:var(--card);border-radius:8px;text-align:center">
+                        <strong>Status:</strong> <span style="color:${statusColor};font-weight:700;font-size:15px">${escapeHtml(d.status || 'Pending')}</span>
+                        ${d.decision_date ? `<br><small style="color:var(--muted)">Decided: ${escapeHtml(d.decision_date)}</small>` : ''}
+                    </div>`;
+                if (d.hearing_history?.length) {
+                    html += `<div style="margin-top:12px"><strong>📅 Hearing History (last ${Math.min(d.hearing_history.length, 5)}):</strong>
+                        <ul style="font-size:12px;margin:4px 0 0 16px">${d.hearing_history.slice(-5).map(h => `<li>${escapeHtml(typeof h === 'string' ? h : JSON.stringify(h))}</li>`).join('')}</ul></div>`;
+                }
+                document.getElementById('cnrOutput').innerHTML = html;
+                document.getElementById('cnrResult').style.display = 'block';
+            } catch (e) { alert('Request failed: ' + e.message); }
+            finally { btn.disabled = false; btn.textContent = '🔍 Look Up'; }
+        }
+
+        // ── Indian Kanoon Search ─────────────────────────────────────────────
+        async function fetchIKSearch() {
+            const query = document.getElementById('ikQuery').value.trim();
+            if (!query) { alert('Please enter a search query'); return; }
+            const btn = document.getElementById('ikBtn');
+            btn.disabled = true; btn.textContent = 'Searching…';
+            try {
+                const r = await fetch('/api/indian-kanoon', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query, k: 8 })
+                });
+                const d = await r.json();
+                if (d.error) { alert(d.error); return; }
+                if (!d.configured) {
+                    document.getElementById('ikOutput').innerHTML =
+                        `<div class="issue-row issue-yellow">⚙️ <strong>Not configured.</strong> Add your <code>INDIANKANOON_API_TOKEN</code> to <code>.env</code>.<br>
+                        Get a free token (non-commercial) at <a href="https://developer.indiankanoon.org/" target="_blank" style="color:var(--gold)">developer.indiankanoon.org</a></div>`;
+                    document.getElementById('ikResult').style.display = 'block';
+                    return;
+                }
+                if (!d.results?.length) {
+                    document.getElementById('ikOutput').innerHTML = `<p style="color:var(--muted)">No results found for "${escapeHtml(query)}".</p>`;
+                    document.getElementById('ikResult').style.display = 'block';
+                    return;
+                }
+                let html = `<p style="font-size:12px;color:var(--muted);margin-bottom:10px">Found ${d.count} result(s) via Indian Kanoon</p>`;
+                d.results.forEach((res, i) => {
+                    html += `<div style="padding:12px 0;border-bottom:1px solid var(--bdr)">
+                        <div style="font-weight:600;font-size:13px;margin-bottom:3px">
+                            ${res.url ? `<a href="${escapeHtml(res.url)}" target="_blank" style="color:var(--gold);text-decoration:none">${escapeHtml(res.title)}</a>` : escapeHtml(res.title)}
+                        </div>
+                        <div style="font-size:11px;color:var(--muted);margin-bottom:5px">
+                            🏛️ ${escapeHtml(res.court || '')}
+                            ${res.date ? ` &nbsp;·&nbsp; 📅 ${escapeHtml(res.date)}` : ''}
+                            ${res.citation ? ` &nbsp;·&nbsp; 📎 ${escapeHtml(res.citation)}` : ''}
+                        </div>
+                        <div style="font-size:12px;line-height:1.6;color:var(--txt)">${escapeHtml(res.snippet || '')}</div>
+                    </div>`;
+                });
+                document.getElementById('ikOutput').innerHTML = html;
+                document.getElementById('ikResult').style.display = 'block';
+            } catch (e) { alert('Request failed: ' + e.message); }
+            finally { btn.disabled = false; btn.textContent = '🔍 Search'; }
+        }
+
+        // ── Legal Timeline Analysis ──────────────────────────────────────────
+        const _tlColors = {
+            enactment: { bg: 'rgba(52,211,153,.15)', border: '#34d399', icon: '⚖️' },
+            amendment: { bg: 'rgba(212,175,55,.15)', border: '#d4af37', icon: '📝' },
+            landmark_case: { bg: 'rgba(96,165,250,.15)', border: '#60a5fa', icon: '🏛️' },
+            repeal: { bg: 'rgba(248,113,113,.15)', border: '#f87171', icon: '🚫' },
+            notification: { bg: 'rgba(167,139,250,.15)', border: '#a78bfa', icon: '📢' },
+            constitutional: { bg: 'rgba(251,146,60,.15)', border: '#fb923c', icon: '🔖' },
+        };
+
+        async function fetchLegalTimeline() {
+            const topic = document.getElementById('timelineTopic').value.trim();
+            if (!topic) { alert('Please enter a law or topic'); return; }
+            const btn = document.getElementById('timelineBtn');
+            btn.disabled = true; btn.textContent = 'Generating…';
+            try {
+                const r = await fetch('/api/legal-timeline', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic })
+                });
+                const d = await r.json();
+                if (d.error) { alert(d.error); return; }
+
+                let html = `
+                    <h3 style="color:var(--gold);margin-bottom:6px">${escapeHtml(d.title || topic)}</h3>
+                    <p style="font-size:13px;line-height:1.7;color:var(--txt);margin-bottom:16px">${escapeHtml(d.summary || '')}</p>`;
+
+                /* ── Visual Timeline ── */
+                if (d.timeline?.length) {
+                    html += `<div style="position:relative;padding-left:28px;border-left:2px solid var(--bdr);margin-bottom:20px">`;
+                    d.timeline.forEach(item => {
+                        const c = _tlColors[item.type] || _tlColors.notification;
+                        html += `
+                        <div style="position:relative;margin-bottom:14px">
+                            <div style="position:absolute;left:-37px;width:18px;height:18px;border-radius:50%;
+                                background:${c.border};display:flex;align-items:center;justify-content:center;
+                                font-size:9px;top:2px;color:#000">${c.icon}</div>
+                            <div style="background:${c.bg};border:1px solid ${c.border};
+                                border-radius:8px;padding:10px 14px">
+                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                                    <strong style="font-size:13px;color:var(--txt)">${escapeHtml(item.event || '')}</strong>
+                                    <span style="font-size:11px;color:${c.border};font-weight:700;white-space:nowrap;margin-left:8px">${escapeHtml(item.year || '')}</span>
+                                </div>
+                                <p style="font-size:12px;color:var(--muted);margin:0;line-height:1.6">${escapeHtml(item.detail || '')}</p>
+                            </div>
+                        </div>`;
+                    });
+                    html += `</div>`;
+                }
+
+                /* ── Summary rows ── */
+                if (d.current_status) html += `<div class="issue-row issue-green" style="margin-bottom:8px"><strong>📍 Current Status (2025):</strong> ${escapeHtml(d.current_status)}</div>`;
+                if (d.key_sections?.length) html += `<div style="margin-bottom:8px;font-size:12px"><strong>📌 Key Sections:</strong> ${d.key_sections.map(s => escapeHtml(s)).join(' · ')}</div>`;
+                if (d.landmark_cases?.length) {
+                    html += `<div style="margin-bottom:8px"><strong>🏛️ Landmark Cases:</strong><ul style="font-size:12px;margin:4px 0 0 16px">`;
+                    d.landmark_cases.forEach(c => { html += `<li><strong>${escapeHtml(c.name || '')}</strong> — ${escapeHtml(c.significance || '')}</li>`; });
+                    html += `</ul></div>`;
+                }
+                if (d.future_outlook) html += `<div class="issue-row issue-yellow"><strong>🔮 Future Outlook:</strong> ${escapeHtml(d.future_outlook)}</div>`;
+
+                document.getElementById('timelineOutput').innerHTML = html;
+                document.getElementById('timelineResult').style.display = 'block';
+            } catch (e) { alert('Request failed: ' + e.message); }
+            finally { btn.disabled = false; btn.textContent = '📈 Generate Timeline'; }
+        }
+
+
+        // ── Voice Input (Web Speech API) ──────────────────────────────────────────
+        (function () {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                // Browser doesn't support it — show tooltip instead of silent failure
+                document.getElementById('micBtn').addEventListener('click', () => {
+                    alert('⚠️ Voice input is not supported in this browser.\nPlease use Chrome, Edge, or Safari.');
+                }, { once: false });
+                // Overwrite toggleVoice so click above doesn't also call it
+                window.toggleVoice = () => { };
+                return;
+            }
+
+            // Map LawPilot AI language codes → BCP-47 for SpeechRecognition
+            const LANG_MAP = {
+                'en': 'en-IN', 'hi': 'hi-IN', 'ta': 'ta-IN', 'te': 'te-IN',
+                'ml': 'ml-IN', 'kn': 'kn-IN', 'bn': 'bn-IN', 'mr': 'mr-IN',
+                'gu': 'gu-IN', 'pa': 'pa-IN', 'ur': 'ur-IN'
+            };
+
+            let recognition = null;
+            let isListening = false;
+
+            window.toggleVoice = function () {
+                if (isListening) {
+                    recognition.stop();
+                    return;
+                }
+
+                recognition = new SpeechRecognition();
+                const langCode = document.getElementById('langSelect')?.value || 'en';
+                recognition.lang = LANG_MAP[langCode] || 'en-IN';
+                recognition.interimResults = true;   // show live transcript
+                recognition.maxAlternatives = 1;
+                recognition.continuous = false;        // stop after first pause
+
+                const micBtn = document.getElementById('micBtn');
+                const inputBox = document.getElementById('userInput');
+
+                recognition.onstart = () => {
+                    isListening = true;
+                    micBtn.classList.add('listening');
+                    micBtn.innerHTML = '🔴 Listening...';
+                    inputBox.placeholder = 'Listening — speak now…';
+                };
+
+                recognition.onresult = (event) => {
+                    let interim = '', final = '';
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        const t = event.results[i][0].transcript;
+                        if (event.results[i].isFinal) final += t;
+                        else interim += t;
+                    }
+                    // Show interim text live in the textarea
+                    inputBox.value = final || interim;
+                    inputBox.style.height = '';
+                    inputBox.style.height = inputBox.scrollHeight + 'px';
+                };
+
+                recognition.onend = () => {
+                    isListening = false;
+                    micBtn.classList.remove('listening');
+                    micBtn.innerHTML = '🎤 Voice';
+                    inputBox.placeholder = 'Ask any legal question — in any language...';
+                    // Auto-send if something was captured
+                    if (inputBox.value.trim()) {
+                        sendMessage();
+                    }
+                };
+
+                recognition.onerror = (event) => {
+                    isListening = false;
+                    micBtn.classList.remove('listening');
+                    micBtn.innerHTML = '🎤 Voice';
+                    inputBox.placeholder = 'Ask any legal question — in any language...';
+                    if (event.error !== 'no-speech' && event.error !== 'aborted') {
+                        const msgs = {
+                            'not-allowed': '🎙️ Microphone access denied. Please allow microphone in browser settings.',
+                            'network': '🌐 Network error during voice recognition.',
+                            'audio-capture': '🎙️ No microphone found on this device.',
+                        };
+                        alert(msgs[event.error] || '⚠️ Voice error: ' + event.error);
+                    }
+                };
+
+                recognition.start();
+            };
+        })();
+        // ─────────────────────────────────────────────────────────────────────────
+
+    </script>
+</body>
+
+</html>

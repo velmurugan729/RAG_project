@@ -1,0 +1,15 @@
+pdfplumber
+sentence-transformers
+langdetect
+torch
+numpy
+psycopg2-binary
+pgvector
+flask
+groq
+python-dotenv
+python-docx
+Pillow
+werkzeug
+duckduckgo-search
+requests
